@@ -16,115 +16,220 @@
 
     <h2>Introduction</h2>
 
-    <p>ProvelPrint updates automatically every time the app is opened. Open the Test Socket STL in the File menu to get a
-      sense of how the app works. You can translate, angulate, elevate, and rotate the socket to achieve best alignment to
-      the red socket cup image appearing below the grid. It will complain if there's interference that would impede lock
-      loading. Once you've satisfied the interference requirement, the transition from the cup to the socket will be
-      rendered in blue. This maintains clear access for lock loading. You can fine tune the socket translation to avoid
-      superfluous upward extension of the transition.</p>
+    <p>To get a sense of how the app works, select <strong>File &gt; Load Test Socket STL</strong>. You can translate
+      and rotate the socket to align it with the socket cup shown below the grid. If the socket interferes with lock
+      loading, an <strong>Interference!</strong> warning appears in the viewer. The transition from the cup to the
+      socket is shown in blue where it clears and in red where it doesn't. When the whole transition is blue, there's
+      clear access for lock loading. Fine-tune the socket translation to avoid unnecessary upward extension of the
+      transition.</p>
 
-    <h2>File</h2>
+    <h2>Updates</h2>
 
-    <p>Allows the user to open a file, clear a model, load a sample socket, or a test cylinder.</p>
+    <p>ProvelPrint checks for a new version when you open it and every 15 minutes while it's open. When a new version
+      is available, a banner appears. Click <strong>Reload</strong> to update now, or <strong>Dismiss</strong> to keep
+      working and update later.</p>
 
-    <h2>Edit</h2>
+    <h2>Menu bar</h2>
 
-    <p>Allows changing material profile including: Name, Nozzle Temp, Cup Temp, Shrink Factor, and Output Factor.
-      Changes
-      to the material profile should be made with caution because they can affect the accuracy and strength of the
-      socket.
-      Material profiles can also be added and deleted.</p>
+    <h3>File menu</h3>
 
-    <h2>Help</h2>
+    <ul>
+      <li><strong>Open STL file</strong>: Opens a socket STL file from your computer.</li>
+      <li><strong>Clear model</strong>: Removes the current model from the viewer.</li>
+      <li><strong>Load Test Socket STL</strong>: Loads a sample socket.</li>
+      <li><strong>Load Test Cylinder STL</strong>: Loads a test cylinder. You can change its dimensions in
+        <a href="#settings">Settings</a>.</li>
+    </ul>
 
-    <p>Displays Help document.</p>
+    <h3>Edit menu</h3>
 
-    <h2>Info</h2>
+    <p>Manages material profiles:</p>
 
-    <p>Displays the version number.</p>
+    <ul>
+      <li><strong>Add Material Profile</strong>: Creates a new profile.</li>
+      <li><strong>Edit Active Material Profile</strong>: Changes the profile selected in <strong>Material</strong>.</li>
+      <li><strong>Delete Active Material Profile</strong>: Deletes the profile selected in
+        <strong>Material</strong>.</li>
+    </ul>
 
-    <h2>IP Address</h2>
+    <p>Change material profiles with caution. Changes can affect the accuracy and strength of the socket. For the
+      fields in a profile, see <a href="#materialProfile">Material profile</a>.</p>
 
-    <p>Allows the user to enter the printer IP address to establish connection with the printer.</p>
+    <h3>Help</h3>
 
-    <h2>Port Status</h2>
+    <p>Opens this help page.</p>
 
-    <p>Indicates whether the port is connected or disconnected.</p>
+    <h3>Info</h3>
 
-    <h2>Lock Position</h2>
+    <p>Shows the version number, copyright, and license information.</p>
 
-    <p>Indicates which side the release button hole in the cup should be on when loading the cup in the cup fixture.</p>
+    <h3>Settings</h3>
 
-    <h2>Cup Size</h2>
+    <p>The gear icon opens the Settings dialog. For details, see <a href="#settings">Settings</a>.</p>
 
-    <p>Allows selection of the correct cup diameter and height.</p>
+    <h2>Print setup</h2>
 
-    <h2>Nozzle Size</h2>
+    <h3>IP Address and Port</h3>
 
-    <p>Generally a 5 mm nozzle is used to print adult sockets.</p>
+    <p>Enter the printer's IP address and port, for example <code>192.168.1.100:80</code>, to connect to the
+      printer.</p>
 
-    <h2>Layer Height</h2>
+    <h3>Port Status</h3>
 
-    <p>A layer height of 1.0 mm (.040") will be better at handling abrupt contour changes. Thicker layer heights will
-      print faster, but should not be used with extreme overhangs.</p>
+    <p>Shows whether the printer is <strong>Connected</strong> or <strong>Disconnected</strong>.</p>
 
-    <h2>Material</h2>
+    <h3>Lock Position</h3>
 
-    <p>CP1 is the same polypropylene copolymer used to injection mold Provel Print Cups. This provides best adhesion
-      between the cup and the socket. Polypropylene has been widely used for thermoplastic sockets since the 1980's. We
-      use the same material previously used in our thermoformer preforms.</p>
+    <p>Select <strong>Left</strong> or <strong>Right</strong> to match the side of the release button hole in the cup
+      when you load the cup in the cup fixture.</p>
 
-    <h2>Nozzle Temp</h2>
+    <h3>Cup Size</h3>
 
-    <p>Nozzle temperature in °C. Excessive nozzle heat can result in reduced dimensional accuracy. Insufficient nozzle
-      temperature can cause poor layer to layer adhesion and reduced strength.</p>
+    <p>Select the cup diameter and height: <strong>84 x 38</strong> (default) or <strong>84 x 25</strong>.</p>
 
-    <p>Range: 160 - 260°C</p>
+    <h3>Nozzle Size</h3>
 
-    <h2>Cup Temp</h2>
+    <p>Select <strong>3mm</strong> or <strong>5mm</strong>. Use a 5 mm nozzle for most adult sockets.</p>
 
-    <p>Nozzle temperature in °C. Insufficient cup temperature can cause poor adhesion and reduced
-      strength. Range: 140 - 200°C</p>
+    <h3>Layer Height</h3>
 
-    <h2>Shrink Factor</h2>
+    <p>Select 0.75, 1 (default), 1.5, or 2 mm. A 1 mm (0.040") layer height handles abrupt contour changes better.
+      Thicker layers print faster, but don't use them with extreme overhangs.</p>
 
-    <p>Corrects for normal shrinkage during cooling. Range: 0.1 - 4.0</p>
+    <h3>Material</h3>
 
-    <h2>Output Factor</h2>
+    <p>Selects the active material profile. The default profile, CP1, is the same polypropylene copolymer used to
+      injection mold ProvelPrint cups, which gives the best adhesion between the cup and the socket. Polypropylene has
+      been widely used for thermoplastic sockets since the 1980s. CP1 is the same material previously used in our
+      thermoformer preforms.</p>
 
-    <p>This allows user correction for minor over or under extrusion. Range: 0.90 - 1.10</p>
+    <h3>Nozzle Temp and Cup Temp</h3>
 
-    <h2>Density</h2>
+    <p>Show the temperatures from the active material profile. To change them, select
+      <strong>Edit &gt; Edit Active Material Profile</strong>.</p>
 
-    <p>Do not change this without consulting Provel.</p>
+    <h2 id="materialProfile">Material profile</h2>
 
-    <h2>Grams Per Revolution</h2>
+    <h3>Material Profile Name</h3>
 
-    <p>Do not change this without consulting Provel.</p>
+    <p>The name shown in the <strong>Material</strong> list.</p>
 
-    <h2>Print Time</h2>
+    <h3>Nozzle Temp</h3>
 
-    <p>Shows estimated print time.</p>
+    <p>Nozzle temperature in °C. Too much nozzle heat can reduce dimensional accuracy. Too little can cause poor
+      layer-to-layer adhesion and reduced strength. Range: 160–260 °C.</p>
 
-    <h2>File</h2>
+    <h3>Cup Temp</h3>
 
-    <p>Sends the completed and sliced file to designated folder.</p>
+    <p>Cup temperature in °C. Too little cup heat can cause poor adhesion and reduced strength. Range: 140–210 °C.</p>
 
-    <h2>Print</h2>
+    <h3>Shrink Factor</h3>
 
-    <p>Sends the completed and sliced file to the printer.</p>
+    <p>Corrects for normal shrinkage during cooling, as a percentage. Range: 0.1–4.0%.</p>
 
-    <h2>Translate</h2>
+    <h3>Output Factor</h3>
 
-    <p>Allows translation of the socket in X (left/right), Y (forward,back), and Z (up/down).</p>
+    <p>Corrects for minor over-extrusion or under-extrusion. Range: 0.90–1.10.</p>
 
-    <h2>Rotate 90</h2>
+    <h3>Grams Per Revolution</h3>
 
-    <p>Allows rotation of the socket in X, Y, and Z orientations.</p>
+    <p>Range: 0.1–0.3. Don't change this without consulting Provel.</p>
 
-    <h2>Rotate</h2>
+    <h3>Density</h3>
 
-    <p>Select Rotate to allow infinite rotation in all 3 axes.</p>
+    <p>Material density. Range: 0.0005–0.0020. Don't change this without consulting Provel.</p>
+
+    <h2>Print actions</h2>
+
+    <h3>Estimated Print Time</h3>
+
+    <p>Shows the estimated print time. The estimate appears after you click <strong>File</strong> or
+      <strong>Print</strong>, when the model is sliced.</p>
+
+    <h3>File</h3>
+
+    <p>Slices the model and downloads the G-code file to your computer's downloads folder.</p>
+
+    <h3>Print</h3>
+
+    <p>Slices the model and sends the G-code file to the printer.</p>
+
+    <h2>Viewer controls</h2>
+
+    <p>These controls are available after you load a model.</p>
+
+    <h3>Translate</h3>
+
+    <p>Moves the socket along X (left and right), Y (forward and back), and Z (up and down). Range: -100 to 100 mm.</p>
+
+    <h3>Rotate 90°</h3>
+
+    <p>Rotates the socket 90° around the X, Y, or Z axis each time you click the button. The current angle appears
+      next to each button.</p>
+
+    <h3>Rotate</h3>
+
+    <p>Shows or hides the rotation handles in the viewer. Drag the handles to rotate the socket freely around all
+      three axes.</p>
+
+    <h2 id="settings">Settings</h2>
+
+    <p>To open Settings, click the gear icon in the menu bar.</p>
+
+    <h3>Printer</h3>
+
+    <ul>
+      <li><strong>Connected</strong>: Shows the printer connection status.</li>
+      <li><strong>System files</strong> and <strong>Provel macros</strong>: Show whether the printer's board files are
+        up to date.</li>
+      <li><strong>Install Board Files</strong>: Installs the board files on the printer.</li>
+      <li><strong>Restart Board (M999)</strong>: Restarts the printer board. This button appears when a restart is
+        needed after you install board files.</li>
+    </ul>
+
+    <h3>Screen Firmware</h3>
+
+    <p>Shows the PanelDue screen firmware status. <strong>Flash Screen Firmware</strong> updates the printer's screen
+      firmware.</p>
+
+    <h3>Appearance</h3>
+
+    <p>Select a <strong>Dark</strong>, <strong>Light</strong>, or <strong>System</strong> theme.</p>
+
+    <h3>G-code generation factors</h3>
+
+    <p>Advanced settings that control how G-code is generated. Don't change these without consulting Provel.</p>
+
+    <ul>
+      <li><strong>Starting Cup Layer Height</strong>: Height of the first layer printed on the cup. Range: 1–4.</li>
+      <li><strong>Cup Transition Speed</strong>: Print speed for the cup-to-socket transition, in mm/min.</li>
+      <li><strong>Cup Heater Temperature Tolerance</strong>: How close, in ±°C, the cup heater must be to its target
+        temperature.</li>
+      <li><strong>Cup Heater Hold Time</strong>: How long, in seconds, the cup heater holds its temperature.</li>
+      <li><strong>Layer width adjustment</strong>: Multiplies the nozzle size to set the line width. Range: 1–2.</li>
+      <li><strong>Circular Resolution</strong>: Number of points per layer. Range: 100–300.</li>
+      <li><strong>E Per Revolution</strong>: Extruder steps per revolution. Range: 10–50.</li>
+      <li><strong>Fan Speed</strong>: Cooling fan speed, as a percentage.</li>
+      <li><strong>Use Seconds Per Layer</strong>: When selected, sets print speed so that each layer takes
+        <strong>Seconds Per Layer</strong> (6–16). When cleared, prints at <strong>Constant Speed</strong> (F
+        value).</li>
+    </ul>
+
+    <p>Click <strong>Save</strong> to apply your changes.</p>
+
+    <h3>Test Cylinder Dimensions</h3>
+
+    <p>Sets the test cylinder's height (10–100 mm) and inner diameter (70–80 mm). Click
+      <strong>Update Test Cylinder</strong> to apply your changes.</p>
+
+    <h3>Application Help</h3>
+
+    <ul>
+      <li><strong>Download Logs</strong>: Downloads the app logs for troubleshooting.</li>
+      <li><strong>Reset Application</strong>: Deletes all your data and settings, including material profiles, and
+        reloads the app. This can't be undone.</li>
+      <li><strong>Extrusion test gcode</strong>: Uploads an extrusion test G-code file to the printer.</li>
+    </ul>
 
     <offline-indicator></offline-indicator>
   </main>

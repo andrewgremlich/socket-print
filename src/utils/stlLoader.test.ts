@@ -15,7 +15,7 @@ vi.mock("three/examples/jsm/loaders/STLLoader.js", () => ({
 	},
 }));
 
-vi.mock("three/examples/jsm/Addons.js", () => ({
+vi.mock("three/examples/jsm/exporters/STLExporter.js", () => ({
 	STLExporter: class MockSTLExporter {
 		parse() {
 			return "solid test\nendsolid test";

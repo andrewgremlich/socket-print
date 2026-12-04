@@ -36,9 +36,18 @@ p {
 	margin-bottom: var(--spacing-lg);
 }
 
-p {
+p,
+ul {
 	font-size: 1.2rem;
 	line-height: 1.5;
+}
+
+ul {
+	margin-bottom: var(--spacing-lg);
+}
+
+li {
+	margin-bottom: var(--spacing-xs);
 }
 
 a {

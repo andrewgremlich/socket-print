@@ -18,6 +18,22 @@ db.version(23).stores({
 		"++id, name, nozzleTemp, cupTemp, shrinkFactor, outputFactor",
 });
 
+// v24: only 3 mm and 5 mm nozzles are supported. Reset any other stored
+// nozzle size (4, 6, or 7 mm from earlier versions) to the 5 mm default.
+db.version(24)
+	.stores({})
+	.upgrade((tx) =>
+		tx
+			.table("formValues")
+			.where("name")
+			.equals("nozzleSize")
+			.modify((record) => {
+				if (![3, 5].includes(Number(record.value))) {
+					record.value = 5;
+				}
+			}),
+	);
+
 export const deleteDb = async () => {
 	db.close();
 	await Dexie.delete("ProvelPrintDatabase");

@@ -11,12 +11,10 @@ import {
 	Vector3,
 	WebGLRenderer,
 } from "three";
-import {
-	FontLoader,
-	OrbitControls,
-	TextGeometry,
-	TransformControls,
-} from "three/examples/jsm/Addons.js";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
+import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
+import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { threeDViewer } from "@/utils/htmlElements";
 import type { TransformControlsOptions } from "./types";

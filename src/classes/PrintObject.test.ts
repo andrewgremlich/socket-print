@@ -16,7 +16,7 @@ import { QUARTER_TURN } from "@/utils/constants";
 import { toggleTransformInputs } from "@/utils/printObjectEvents";
 
 // Mock Three.js addons to avoid canvas requirements
-vi.mock("three/examples/jsm/Addons.js", () => ({
+vi.mock("three/examples/jsm/exporters/STLExporter.js", () => ({
 	STLExporter: vi.fn().mockImplementation(() => ({
 		parse: vi.fn().mockReturnValue("solid mock\nendsolid mock"),
 	})),

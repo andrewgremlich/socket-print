@@ -19,9 +19,12 @@ const boardFilesOptions = {
 export default defineConfig({
 	resolve: {
 		dedupe: ["three"],
-		alias: {
-			three: resolve(import.meta.dirname, "node_modules/three"),
-		},
+		alias: [
+			{
+				find: /^three$/,
+				replacement: resolve(import.meta.dirname, "node_modules/three"),
+			},
+		],
 		tsconfigPaths: true
 	},
 	css: {
