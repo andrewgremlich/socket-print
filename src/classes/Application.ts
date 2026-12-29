@@ -21,6 +21,7 @@ import type { TransformControlsOptions } from "./types";
 
 export class Application {
 	#provelPrintView: HTMLElement | null = document.getElementById("provelPrint");
+	#panBounds = new Vector3(100, 150, 100);
 
 	scene: Scene;
 	camera: PerspectiveCamera;
@@ -30,11 +31,6 @@ export class Application {
 	width: number;
 	height: number;
 	transformControls: TransformControls | null = null;
-
-	// Half-extent of the area the camera target (pan) is allowed to roam,
-	// keeping scene objects from being panned out of view. The grid is 200
-	// units wide, so ±100 keeps the target over the build area.
-	#panBounds = new Vector3(100, 150, 100);
 
 	constructor() {
 		if (!this.#provelPrintView) {
@@ -56,6 +52,7 @@ export class Application {
 		});
 		this.controls = new OrbitControls(this.camera, this.renderer.domElement);
 		this.gridHelper = new GridHelper(200, 50);
+
 		const ambientLight = new AmbientLight(0xffffff, 1);
 		const directionalLight1 = new DirectionalLight(0xffffff, 2);
 		const directionalLight2 = new DirectionalLight(0xffffff, 2);
@@ -65,7 +62,6 @@ export class Application {
 		directionalLight2.position.set(100, 150, 350);
 		directionalLight3.position.set(-400, 150, 100);
 
-		// Update only the drawing buffer size; let CSS control canvas size
 		this.renderer.setSize(this.width, this.height, false);
 		this.renderer.setAnimationLoop(this.#animate);
 		this.renderer.setPixelRatio(window.devicePixelRatio);
@@ -95,14 +91,17 @@ export class Application {
 			if (!(object instanceof Mesh)) return;
 
 			const { isPrintObject, isSocketCup, isTransition } = object.userData;
+			const cloned = object.geometry.clone();
+			const nonIndexed = cloned.index ? cloned.toNonIndexed() : cloned;
+
 			if (!isPrintObject && !isSocketCup && !isTransition) return;
 
-			const cloned = object.geometry.clone();
 			cloned.applyMatrix4(object.matrixWorld);
-			const nonIndexed = cloned.index ? cloned.toNonIndexed() : cloned;
+
 			for (const name of Object.keys(nonIndexed.attributes)) {
 				if (name !== "position") nonIndexed.deleteAttribute(name);
 			}
+
 			geometries.push(nonIndexed);
 		});
 
@@ -222,6 +221,7 @@ export class Application {
 
 	dispose = () => {
 		window.removeEventListener("resize", this.#onWindowResize);
+
 		this.detachTransformControls();
 		this.controls.dispose();
 		this.renderer.dispose();
@@ -245,8 +245,6 @@ export class Application {
 		this.renderer.render(this.scene, this.camera);
 	};
 
-	// Keep the pan target (moved via right-click drag) within #panBounds so
-	// objects can never be panned out of view and lost.
 	#clampControlsTarget = () => {
 		const { target } = this.controls;
 		const { x, y, z } = this.#panBounds;
