@@ -12,7 +12,7 @@ export function sessionCount(): number {
 	return sessions.size;
 }
 
-export function pruneSessions(): void {
+function pruneSessions(): void {
 	const now = Date.now();
 	for (const [id, session] of sessions) {
 		if (session.expiresAt < now) sessions.delete(id);
@@ -32,7 +32,7 @@ export function clearSessions(): void {
 }
 
 export function sessionIdFor(req: Request, url: URL): string {
-	// Real RRF keys sessions by client IP. Deno gives us the remote address via
+	// Real RRF keys sessions by client IP. Node gives us the remote address via
 	// the serve handler, but keying on the session key when present (and a
 	// single shared id otherwise) is enough to model the behaviors the app
 	// cares about: the session cap, and X-Session-Key enforcement.

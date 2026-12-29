@@ -6,7 +6,7 @@
  * against an in-memory virtual SD card, so the board-file install flow in
  * Provel Print can be exercised without hardware.
  *
- * Run: cd deno_scripts && deno task mock-printer
+ * Run: npm run mock-printer   (Node >= 24, runs the .ts files directly)
  *
  * Env flags:
  *   MOCK_PORT        listen port (default: 8080)
@@ -26,6 +26,9 @@
  *   mock-printer/routes/      one module per endpoint group
  */
 
+import { createServer, type IncomingMessage } from "node:http";
+import { Readable } from "node:stream";
+
 import {
 	MAX_SESSIONS,
 	PASSWORD,
@@ -39,7 +42,7 @@ import { seedFilesystem } from "./mock-printer/vfs.ts";
 
 if (SEED) seedFilesystem();
 
-Deno.serve({ port: PORT }, async (req) => {
+async function serve(req: Request): Promise<Response> {
 	const url = new URL(req.url);
 
 	if (req.method === "OPTIONS") {
@@ -55,7 +58,40 @@ Deno.serve({ port: PORT }, async (req) => {
 	);
 
 	return response;
-});
+}
+
+/** Converts a Node request into a Fetch API Request for the route handlers. */
+function toRequest(incoming: IncomingMessage): Request {
+	const headers = new Headers();
+	for (const [name, value] of Object.entries(incoming.headers)) {
+		if (value === undefined) continue;
+		headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+	}
+
+	const hasBody = incoming.method !== "GET" && incoming.method !== "HEAD";
+
+	return new Request(`http://localhost:${PORT}${incoming.url ?? "/"}`, {
+		method: incoming.method,
+		headers,
+		body: hasBody
+			? (Readable.toWeb(incoming) as ReadableStream<Uint8Array>)
+			: undefined,
+		// Required by Node's fetch when the body is a stream.
+		duplex: "half",
+	} as RequestInit);
+}
+
+createServer(async (incoming, outgoing) => {
+	try {
+		const response = await serve(toRequest(incoming));
+		outgoing.writeHead(response.status, Object.fromEntries(response.headers));
+		outgoing.end(Buffer.from(await response.arrayBuffer()));
+	} catch (error) {
+		console.error("[HTTP] Unhandled error", error);
+		outgoing.writeHead(500, { "Content-Type": "text/plain" });
+		outgoing.end("Internal Server Error");
+	}
+}).listen(PORT);
 
 console.log(`Mock Duet printer running on http://localhost:${PORT}`);
 console.log(
