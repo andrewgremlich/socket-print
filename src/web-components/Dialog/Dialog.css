@@ -8,11 +8,43 @@ dialog {
 
 	overflow-y: hidden;
 	max-height: 90vh;
+}
 
-	& #settingsDialogWrapper {
-		padding: var(--spacing-lg) var(--spacing-xl) !important;
-		max-height: 90vh;
-		overflow-y: auto;
+/* The page's global button styles do not reach into shadow DOM. */
+dialog button,
+dialog .button {
+	font-family: inherit;
+	font-size: var(--font-size-sm);
+	font-weight: 500;
+	background-color: var(--bg-input);
+	color: var(--text-primary);
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-md);
+	padding: 8px 16px;
+	cursor: pointer;
+	box-shadow: var(--shadow-sm);
+	transition:
+		border-color var(--transition-normal),
+		background-color var(--transition-normal),
+		box-shadow var(--transition-normal);
+
+	&:hover:not([disabled]) {
+		border-color: var(--border-hover);
+		background-color: var(--bg-input-hover);
+	}
+
+	&:focus-visible {
+		outline: none;
+		border-color: var(--accent-color);
+		box-shadow: 0 0 0 3px var(--accent-color-subtle);
+	}
+
+	&[disabled] {
+		background-color: var(--bg-disabled);
+		border-color: var(--border-disabled);
+		color: var(--text-disabled);
+		cursor: not-allowed;
+		box-shadow: none;
 	}
 }
 
@@ -109,4 +141,146 @@ select:focus {
 		0 0 0 3px var(--accent-color-subtle),
 		0 1px 2px rgba(0, 0, 0, 0.05);
 	background-color: var(--bg-input);
+}
+
+/* Shared dialog layout ---------------------------------------------------- */
+
+.dialog-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--spacing-md) var(--spacing-xl);
+	background-color: var(--bg-menu);
+	border-bottom: 1px solid var(--border-default);
+
+	& :is(h2, h3) {
+		font-size: var(--font-size-xl);
+	}
+}
+
+.dialog-footer {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--spacing-sm);
+	padding: var(--spacing-md) var(--spacing-xl);
+	background-color: var(--bg-menu);
+	border-top: 1px solid var(--border-default);
+}
+
+.dialog-body {
+	display: grid;
+	gap: var(--spacing-md);
+	padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-xl);
+}
+
+.icon-button {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	font-size: 1rem;
+	line-height: 1;
+	box-shadow: none;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-sm);
+	margin-top: var(--spacing-sm);
+}
+
+.field {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: var(--spacing-md);
+	padding: var(--spacing-xs) 0;
+
+	&[hidden] {
+		display: none;
+	}
+
+	& label {
+		font-size: var(--font-size-sm);
+	}
+}
+
+label small {
+	display: block;
+	margin-top: 2px;
+	font-size: var(--font-size-xs);
+	color: var(--text-muted);
+}
+
+.input-unit {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-xs);
+
+	& input {
+		width: 110px;
+		text-align: right;
+	}
+
+	& span {
+		min-width: 56px;
+		font-size: var(--font-size-xs);
+		color: var(--text-muted);
+	}
+}
+
+input:focus-visible {
+	outline: none;
+	border-color: var(--accent-color);
+	box-shadow: 0 0 0 3px var(--accent-color-subtle);
+}
+
+input:invalid {
+	border-color: var(--text-error);
+}
+
+.button.primary:not([disabled]) {
+	background-color: var(--accent-color);
+	border-color: var(--accent-color);
+	color: var(--black);
+
+	&:hover {
+		background-color: var(--accent-color-hover);
+		border-color: var(--accent-color-hover);
+	}
+}
+
+.button.danger:not([disabled]) {
+	color: var(--text-error);
+	border-color: var(--text-error);
+	background-color: transparent;
+}
+
+.save-status {
+	margin: 0 var(--spacing-sm) 0 auto;
+	font-size: var(--font-size-xs);
+	color: var(--text-muted);
+
+	&.error {
+		color: var(--text-error);
+	}
+}
+
+@media (max-width: 600px) {
+	.dialog-header,
+	.dialog-body,
+	.dialog-footer {
+		padding-left: var(--spacing-md);
+		padding-right: var(--spacing-md);
+	}
+
+	.field {
+		grid-template-columns: 1fr;
+		gap: var(--spacing-xs);
+	}
 }

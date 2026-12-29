@@ -1,52 +1,232 @@
-dialog h2 {
-	font-size: 1.5rem;
-	margin-bottom: 1rem;
+/* Layout ------------------------------------------------------------------ */
+
+#settingsDialogWrapper {
+	width: min(720px, 94vw);
+	max-height: 90vh;
+	overflow-y: auto;
+	padding: 0;
 }
 
-dialog h3 {
-	font-size: 1.2rem;
-	margin-bottom: 0.75rem;
+/* Cards ------------------------------------------------------------------- */
+
+.card {
+	display: block;
+	margin: 0;
+	padding: var(--spacing-md) var(--spacing-lg);
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-md);
+	background-color: var(--bg-page);
 }
 
-section {
-	margin-bottom: 1.5rem;
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-sm);
+	margin-bottom: var(--spacing-sm);
+
+	& h3 {
+		font-size: var(--font-size-lg);
+	}
 }
 
-.board-file-row code {
-	font-size: 0.85em;
+.subsection {
+	margin-top: var(--spacing-md);
+	padding-top: var(--spacing-md);
+	border-top: 1px solid var(--border-default);
+
+	& h4 {
+		font-size: var(--font-size-base);
+		margin-bottom: var(--spacing-xs);
+	}
+}
+
+/* Fields ------------------------------------------------------------------ */
+
+fieldset {
+	margin: 0;
+	padding: var(--spacing-sm) 0 var(--spacing-xs);
+	border: none;
+	border-top: 1px solid var(--border-default);
+
+	& + fieldset {
+		margin-top: var(--spacing-sm);
+	}
+}
+
+legend {
+	padding: 0 var(--spacing-sm) 0 0;
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+/* Segmented control (layer speed mode) ------------------------------------ */
+
+.segmented {
+	/* Keeps the visually hidden radios inside the control, so focusing one
+	   does not scroll the dialog. */
+	position: relative;
+	display: inline-flex;
+	margin: var(--spacing-xs) 0 var(--spacing-sm);
+	padding: 3px;
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-md);
+	background-color: var(--bg-input);
+
+	& input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	& label {
+		padding: 6px 14px;
+		border-radius: 7px;
+		font-size: var(--font-size-xs);
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition: background-color var(--transition-normal);
+	}
+
+	& input:checked + label {
+		background-color: var(--accent-color);
+		color: var(--black);
+		font-weight: 600;
+	}
+
+	& input:focus-visible + label {
+		box-shadow: 0 0 0 3px var(--accent-color-subtle);
+	}
+}
+
+/* Toggle switch ----------------------------------------------------------- */
+
+input.switch {
+	appearance: none;
+	position: relative;
+	width: 40px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid var(--border-default);
+	border-radius: 999px;
+	background-color: var(--bg-disabled);
+	transition: background-color var(--transition-normal);
+
+	&::after {
+		content: "";
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background-color: var(--white);
+		box-shadow: var(--shadow-sm);
+		transition: transform var(--transition-normal);
+	}
+
+	&:checked {
+		background-color: var(--accent-color);
+		border-color: var(--accent-color);
+	}
+
+	&:checked::after {
+		transform: translateX(18px);
+	}
+}
+
+.experimental legend::after {
+	content: " · may change";
+	text-transform: none;
+	letter-spacing: 0;
+	font-weight: 400;
+}
+
+/* Printer status ---------------------------------------------------------- */
+
+.badge {
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	border: 1px solid var(--border-default);
+	color: var(--text-muted);
+
+	&[data-state="ok"] {
+		color: var(--accent-color);
+		border-color: var(--accent-color-border);
+		background-color: var(--accent-color-subtle);
+	}
+
+	&[data-state="error"] {
+		color: var(--text-error);
+		border-color: var(--text-error);
+	}
+}
+
+.status-list {
+	display: grid;
+	gap: var(--spacing-xs);
+	margin: 0;
+
+	& div {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--spacing-md);
+		font-size: var(--font-size-sm);
+	}
+
+	& dt {
+		color: var(--text-primary);
+	}
+
+	& dd {
+		margin: 0;
+		text-align: right;
+		color: var(--text-secondary);
+	}
+
+	& code {
+		margin-left: var(--spacing-xs);
+		font-size: 0.8em;
+		color: var(--text-muted);
+	}
+}
+
+#boardFileStatus,
+#screenFirmwareStatus,
+#extrusionTestStatus {
+	margin: var(--spacing-sm) 0 0;
+	font-size: var(--font-size-xs);
+
+	&:empty {
+		display: none;
+	}
 }
 
 #boardFileProgress {
 	width: 100%;
-	margin-top: 0.25rem;
+	margin-top: var(--spacing-sm);
 }
 
-#closeContainer {
-	display: flex;
-	justify-content: flex-end;
-}
-
-#boardFileLog,
-#screenFirmwareLog {
-	margin: 0.5rem 0 0;
-	padding: 0;
+.log {
+	margin: var(--spacing-sm) 0 0;
+	padding: var(--spacing-sm);
 	list-style: none;
 	max-height: 12rem;
 	overflow-y: auto;
+	border-radius: var(--radius-sm);
+	background-color: var(--bg-input);
 	font-family: monospace;
 	font-size: 0.75rem;
 	line-height: 1.5;
-}
 
-#boardFileLog:empty,
-#screenFirmwareLog:empty {
-	display: none;
-}
-
-#fValueTitle {
-	grid-column: 1 / -1;
-	color: white;
-	font-size: 18px;
+	&:empty {
+		display: none;
+	}
 }
 
 .board-file-ok::before {
@@ -63,4 +243,29 @@ section {
 
 .firmware-error {
 	color: var(--text-error);
+}
+
+/* Reset ------------------------------------------------------------------- */
+
+.danger-zone small {
+	display: block;
+	margin-top: 2px;
+	font-size: var(--font-size-xs);
+	color: var(--text-muted);
+}
+
+.danger-zone {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-md);
+	margin-top: var(--spacing-md);
+	padding-top: var(--spacing-md);
+	border-top: 1px solid var(--border-default);
+
+	& p {
+		margin: 0;
+		color: var(--text-primary);
+		font-size: var(--font-size-sm);
+	}
 }

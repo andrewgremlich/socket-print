@@ -60,7 +60,7 @@ export class PrinterMaintenance {
 	}
 
 	reset() {
-		this.printerStatusSpan.textContent = "Unknown";
+		this.#setPrinterStatus("Unknown", "unknown");
 		this.installBoardFilesButton.disabled = true;
 		this.restartBoardButton.style.display = "none";
 		this.boardFileStatus.textContent = "";
@@ -80,6 +80,11 @@ export class PrinterMaintenance {
 
 	#el<T extends HTMLElement>(id: string): T {
 		return this.shadowRoot.getElementById(id) as T;
+	}
+
+	#setPrinterStatus(text: string, state: "ok" | "error" | "unknown") {
+		this.printerStatusSpan.textContent = text;
+		this.printerStatusSpan.dataset.state = state;
 	}
 
 	#statusSpanFor(group: BoardFileGroupName): HTMLSpanElement | null {
@@ -157,20 +162,21 @@ export class PrinterMaintenance {
 			this.#renderGroupStatuses([]);
 
 			if (!ipAddress) {
-				this.printerStatusSpan.textContent = "No IP configured";
+				this.#setPrinterStatus("No IP configured", "unknown");
 				this.#setBoardFileStatus("Set a printer IP address to check.");
 				return;
 			}
 
-			this.printerStatusSpan.textContent = "Yes";
+			this.#setPrinterStatus("Checking...", "unknown");
 		} catch (error) {
-			this.printerStatusSpan.textContent = "No";
+			this.#setPrinterStatus("Not connected", "error");
 			this.#setBoardFileStatus(`Not connected: ${errorMessage(error)}`, true);
 			return;
 		}
 
 		try {
 			const statuses = await checkBoardFileVersions();
+			this.#setPrinterStatus("Connected", "ok");
 			this.#groupStatuses = statuses;
 			this.#renderGroupStatuses(statuses);
 
@@ -194,6 +200,7 @@ export class PrinterMaintenance {
 					: `${outdated.length} group(s) need updating.`,
 			);
 		} catch (error) {
+			this.#setPrinterStatus("Not connected", "error");
 			this.#groupStatuses = [];
 			this.installBoardFilesButton.disabled = true;
 			this.#setBoardFileStatus(

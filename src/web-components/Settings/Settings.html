@@ -1,282 +1,419 @@
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <div id="settingsDialogWrapper">
-        <h2 id="settingsTitle">Settings</h2>
-
-        <section>
-            <h3>Printer</h3>
-            <p>Connected: <span id="printerStatus">Unknown</span></p>
-
-            <p class="board-file-row">
-                System files (<code>0:/sys</code>):
-                <span id="systemFileStatus">Checking...</span>
-            </p>
-            <p class="board-file-row">
-                Provel macros (<code>0:/sys/provel</code>):
-                <span id="provelFileStatus">Checking...</span>
-            </p>
-        </section>
-
-        <section id="boardFileContainer">
-            <button
-                type="button"
-                class="button"
-                id="installBoardFilesButton"
-                disabled
-            >
-                Install Board Files
-            </button>
-            <button
-                type="button"
-                class="button"
-                id="restartBoardButton"
-                style="display: none"
-            >
-                Restart Board (M999)
-            </button>
-            <p id="boardFileStatus"></p>
-            <progress
-                id="boardFileProgress"
-                value="0"
-                max="100"
-                style="display: none"
-            ></progress>
-            <ol id="boardFileLog"></ol>
-        </section>
-
-        <section id="screenFirmwareContainer">
-            <h3>Screen Firmware</h3>
-            <p class="board-file-row">
-                PanelDue (<code>0:/firmware</code>):
-                <span id="screenFileStatus">Checking...</span>
+        <header class="dialog-header">
+            <h2 id="settingsTitle">Settings</h2>
+            <p id="settingsSaveStatus" class="save-status" role="status">
+                Changes save automatically
             </p>
             <button
                 type="button"
-                class="button"
-                id="flashScreenFirmwareButton"
-                aria-describedby="screenFirmwareStatus"
-            >
-                Flash Screen Firmware
-            </button>
-            <p id="screenFirmwareStatus"></p>
-            <ol id="screenFirmwareLog"></ol>
-        </section>
-
-        <section id="themeContainer">
-            <h3>Appearance</h3>
-            <div id="themeSelectWrapper">
-                <label for="themeSelect">Theme</label>
-                <select id="themeSelect" name="theme">
-                    <option value="dark">Dark</option>
-                    <option value="light">Light</option>
-                    <option value="system">System</option>
-                </select>
-            </div>
-        </section>
-
-        <h3>GCode Generation Factors</h3>
-
-        <form id="settingsForm" method="dialog">
-            <label for="startingCupLayerHeight"
-                >Starting Cup Layer Height</label
-            >
-            <input
-                type="number"
-                id="startingCupLayerHeight"
-                name="startingCupLayerHeight"
-                step="0.1"
-                min="1"
-                max="4"
-            />
-
-            <label for="cupTransitionSpeed">Cup Transition Speed (mm/min)</label>
-            <input
-                type="number"
-                id="cupTransitionSpeed"
-                name="cupTransitionSpeed"
-                step="1"
-                min="1"
-                required
-            />
-
-            <label for="cupHeaterTemperatureTolerance">Cup Heater Temperature Tolerance (±°C)</label>
-            <input
-                type="number"
-                id="cupHeaterTemperatureTolerance"
-                name="cupHeaterTemperatureTolerance"
-                step="0.1"
-                min="0"
-                required
-            />
-
-            <label for="cupHeaterHoldTime">Cup Heater Hold Time (seconds)</label>
-            <input
-                type="number"
-                id="cupHeaterHoldTime"
-                name="cupHeaterHoldTime"
-                step="1"
-                min="0"
-                required
-            />
-
-            <label for="lineWidthAdjustment">Layer width adjustment</label>
-            <input
-                type="number"
-                id="lineWidthAdjustment"
-                name="lineWidthAdjustment"
-                step="0.1"
-                min="1"
-                max="2"
-            />
-
-            <label for="circularResolution">Circular Resolution</label>
-            <input
-                type="number"
-                id="circularResolution"
-                name="circularResolution"
-                step="1"
-                min="100"
-                max="300"
-            />
-
-            <label for="ePerRevolution">E Per Revolution</label>
-            <input
-                type="number"
-                id="ePerRevolution"
-                name="ePerRevolution"
-                step="0.1"
-                min="10"
-                max="50"
-            />
-
-            <label for="fanSpeed">Fan Speed (%)</label>
-            <input
-                type="number"
-                id="fanSpeed"
-                name="fanSpeed"
-                step="1"
-                min="0"
-                max="100"
-                required
-            />
-
-            <h4 id="fValueTitle">F Value</h4>
-
-            <label for="useSecondsPerLayer">Use Seconds Per Layer</label>
-            <input
-                id="useSecondsPerLayer"
-                type="checkbox"
-                name="useSecondsPerLayer"
-            />
-
-            <label for="useOutputCorrection">Use Output Correction (experimental: adjusts E for screw speed, keeps seconds per layer)</label>
-            <input
-                id="useOutputCorrection"
-                type="checkbox"
-                name="useOutputCorrection"
-            />
-
-            <label for="useFlowLimit">Slow Layers Over Extruder Output (experimental: lengthens layers the extruder can't keep up with)</label>
-            <input
-                id="useFlowLimit"
-                type="checkbox"
-                name="useFlowLimit"
-            />
-
-            <label for="secondsPerLayer">Seconds Per Layer</label>
-            <input
-                type="number"
-                id="secondsPerLayer"
-                name="secondsPerLayer"
-                step="1"
-                min="6"
-                max="16"
-            />
-
-            <label for="constantSpeed">Constant Speed (F Value)</label>
-            <input
-                type="number"
-                id="constantSpeed"
-                name="constantSpeed"
-                value="1200"
-                step="10"
-            />
-
-            <button
-                type="submit"
-                class="button"
-                id="saveSettings"
-            >
-                Save
-            </button>
-        </form>
-
-        <h3>Test Cylinder Dimensions</h3>
-        <form id="testCylinderSettings">
-            <label for="testCylinderHeight">Test Cylinder Height</label>
-            <input
-                type="number"
-                id="testCylinderHeight"
-                name="testCylinderHeight"
-                step="1"
-                min="10"
-                max="100"
-            />
-
-            <label for="testCylinderInnerDiameter"
-                >Test Cylinder Inner Diameter</label
-            >
-            <input
-                type="number"
-                id="testCylinderInnerDiameter"
-                name="testCylinderInnerDiameter"
-                step="1"
-                min="70"
-                max="80"
-            />
-
-            <button
-                type="submit"
-                class="button"
-                id="updateTestCylinder"
-            >
-                Update Test Cylinder
-            </button>
-        </form>
-
-        <section id="resetAppContainer">
-            <h3>Application Help</h3>
-            <button
-                type="button"
-                class="button"
-                id="downloadLogs"
-            >
-                Download Logs
-            </button>
-            <button
-                type="button"
-                class="button"
-                id="resetApp"
-            >
-                Reset Application
-            </button>
-            <button
-                type="button"
-                class="button"
-                id="extrusionTestGcode"
-            >
-                Extrusion test gcode
-            </button>
-            <p id="extrusionTestStatus"></p>
-        </section>
-
-        <section id="closeContainer">
-            <button
-                type="button"
-                class="button"
+                class="icon-button"
                 id="closeSettings"
+                aria-label="Close settings"
             >
-                Close
+                ✕
             </button>
-        </section>
+        </header>
+
+        <div class="dialog-body">
+            <!-- Printer -->
+            <section class="card" aria-labelledby="printerHeading">
+                <div class="card-head">
+                    <h3 id="printerHeading">Printer</h3>
+                    <span id="printerStatus" class="badge" data-state="unknown"
+                        >Unknown</span
+                    >
+                </div>
+
+                <dl class="status-list">
+                    <div>
+                        <dt>System files <code>0:/sys</code></dt>
+                        <dd id="systemFileStatus">Checking...</dd>
+                    </div>
+                    <div>
+                        <dt>Provel macros <code>0:/sys/provel</code></dt>
+                        <dd id="provelFileStatus">Checking...</dd>
+                    </div>
+                </dl>
+
+                <div id="boardFileContainer">
+                    <div class="actions">
+                        <button
+                            type="button"
+                            class="button primary"
+                            id="installBoardFilesButton"
+                            disabled
+                        >
+                            Install Board Files
+                        </button>
+                        <button
+                            type="button"
+                            class="button"
+                            id="restartBoardButton"
+                            style="display: none"
+                        >
+                            Restart Board (M999)
+                        </button>
+                    </div>
+                    <p id="boardFileStatus" role="status"></p>
+                    <progress
+                        id="boardFileProgress"
+                        value="0"
+                        max="100"
+                        style="display: none"
+                    ></progress>
+                    <ol id="boardFileLog" class="log"></ol>
+                </div>
+
+                <div id="screenFirmwareContainer" class="subsection">
+                    <h4>Screen firmware</h4>
+                    <dl class="status-list">
+                        <div>
+                            <dt>PanelDue <code>0:/firmware</code></dt>
+                            <dd id="screenFileStatus">Checking...</dd>
+                        </div>
+                    </dl>
+                    <div class="actions">
+                        <button
+                            type="button"
+                            class="button"
+                            id="flashScreenFirmwareButton"
+                            aria-describedby="screenFirmwareStatus"
+                        >
+                            Flash Screen Firmware
+                        </button>
+                    </div>
+                    <p id="screenFirmwareStatus" role="status"></p>
+                    <ol id="screenFirmwareLog" class="log"></ol>
+                </div>
+            </section>
+
+            <!-- G-code -->
+            <form id="settingsForm" method="dialog" class="card">
+                <div class="card-head">
+                    <h3>G-code generation</h3>
+                </div>
+
+                <fieldset>
+                    <legend>Cup</legend>
+
+                    <div class="field">
+                        <label for="startingCupLayerHeight">
+                            Starting cup layer height
+                            <small>Height where the cup transition ring starts.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="startingCupLayerHeight"
+                                name="startingCupLayerHeight"
+                                step="0.1"
+                                min="1"
+                                max="4"
+                            />
+                            <span>mm</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="cupTransitionSpeed">
+                            Cup transition speed
+                            <small>Head speed for the transition ring.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="cupTransitionSpeed"
+                                name="cupTransitionSpeed"
+                                step="1"
+                                min="1"
+                                required
+                            />
+                            <span>mm/min</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="cupHeaterTemperatureTolerance">
+                            Cup heater tolerance
+                            <small>How close to target the cup must be before printing.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="cupHeaterTemperatureTolerance"
+                                name="cupHeaterTemperatureTolerance"
+                                step="0.1"
+                                min="0"
+                                required
+                            />
+                            <span>±°C</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="cupHeaterHoldTime">
+                            Cup heater hold time
+                            <small>Extra wait at temperature before removal. 0 skips it.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="cupHeaterHoldTime"
+                                name="cupHeaterHoldTime"
+                                step="1"
+                                min="0"
+                                required
+                            />
+                            <span>s</span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Extrusion</legend>
+
+                    <div class="field">
+                        <label for="lineWidthAdjustment">
+                            Line width adjustment
+                            <small>Line width is nozzle size times this.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="lineWidthAdjustment"
+                                name="lineWidthAdjustment"
+                                step="0.1"
+                                min="1"
+                                max="2"
+                            />
+                            <span>×</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="circularResolution">
+                            Circular resolution
+                            <small>Points per revolution of each layer.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="circularResolution"
+                                name="circularResolution"
+                                step="1"
+                                min="100"
+                                max="300"
+                            />
+                            <span>pts</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="ePerRevolution">
+                            E per revolution
+                            <small>E distance for one turn of the screw.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="ePerRevolution"
+                                name="ePerRevolution"
+                                step="0.1"
+                                min="10"
+                                max="50"
+                            />
+                            <span>mm</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="fanSpeed">
+                            Fan speed
+                            <small>Part cooling from the second layer on.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="fanSpeed"
+                                name="fanSpeed"
+                                step="1"
+                                min="0"
+                                max="100"
+                                required
+                            />
+                            <span>%</span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Layer speed</legend>
+
+                    <div
+                        class="segmented"
+                        role="radiogroup"
+                        aria-label="How layer speed is set"
+                    >
+                        <input
+                            type="radio"
+                            id="useSecondsPerLayer"
+                            name="speedMode"
+                            value="secondsPerLayer"
+                        />
+                        <label for="useSecondsPerLayer">Seconds per layer</label>
+                        <input
+                            type="radio"
+                            id="useConstantSpeed"
+                            name="speedMode"
+                            value="constantSpeed"
+                        />
+                        <label for="useConstantSpeed">Constant speed</label>
+                    </div>
+
+                    <div class="field" id="secondsPerLayerField">
+                        <label for="secondsPerLayer">
+                            Seconds per layer
+                            <small>Each layer's speed is set so it takes this long.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="secondsPerLayer"
+                                name="secondsPerLayer"
+                                step="1"
+                                min="6"
+                                max="16"
+                            />
+                            <span>s</span>
+                        </div>
+                    </div>
+
+                    <div class="field" id="constantSpeedField">
+                        <label for="constantSpeed">
+                            Constant speed
+                            <small>The same head speed (F) for every layer.</small>
+                        </label>
+                        <div class="input-unit">
+                            <input
+                                type="number"
+                                id="constantSpeed"
+                                name="constantSpeed"
+                                value="1200"
+                                step="10"
+                            />
+                            <span>mm/min</span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="experimental">
+                    <legend>Experimental</legend>
+
+                    <div class="field toggle">
+                        <label for="useOutputCorrection">
+                            Output correction
+                            <small>Adjusts E for screw speed using the extruder calibration. Seconds per layer is unchanged.</small>
+                        </label>
+                        <input
+                            id="useOutputCorrection"
+                            type="checkbox"
+                            class="switch"
+                            name="useOutputCorrection"
+                        />
+                    </div>
+
+                    <div class="field toggle">
+                        <label for="useFlowLimit">
+                            Slow layers over extruder output
+                            <small>Lengthens only the layers that need more material than the extruder can deliver.</small>
+                        </label>
+                        <input
+                            id="useFlowLimit"
+                            type="checkbox"
+                            class="switch"
+                            name="useFlowLimit"
+                        />
+                    </div>
+                </fieldset>
+            </form>
+
+            <!-- Test cylinder -->
+            <form id="testCylinderSettings" class="card">
+                <div class="card-head">
+                    <h3>Test cylinder</h3>
+                </div>
+
+                <div class="field">
+                    <label for="testCylinderHeight">Height</label>
+                    <div class="input-unit">
+                        <input
+                            type="number"
+                            id="testCylinderHeight"
+                            name="testCylinderHeight"
+                            step="1"
+                            min="10"
+                            max="100"
+                        />
+                        <span>mm</span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="testCylinderInnerDiameter">Inner diameter</label>
+                    <div class="input-unit">
+                        <input
+                            type="number"
+                            id="testCylinderInnerDiameter"
+                            name="testCylinderInnerDiameter"
+                            step="1"
+                            min="70"
+                            max="80"
+                        />
+                        <span>mm</span>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Appearance -->
+            <section class="card" id="themeContainer">
+                <div class="field">
+                    <label for="themeSelect">
+                        <strong>Theme</strong>
+                    </label>
+                    <select id="themeSelect" name="theme">
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                        <option value="system">System</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Help -->
+            <section class="card" id="resetAppContainer">
+                <div class="card-head">
+                    <h3>Help</h3>
+                </div>
+                <div class="actions">
+                    <button type="button" class="button" id="downloadLogs">
+                        Download Logs
+                    </button>
+                    <button type="button" class="button" id="extrusionTestGcode">
+                        Send Extrusion Test G-code
+                    </button>
+                </div>
+                <p id="extrusionTestStatus" role="status"></p>
+
+                <div class="danger-zone">
+                    <p>
+                        <strong>Reset application</strong>
+                        <small>Deletes all saved settings, profiles and files.</small>
+                    </p>
+                    <button type="button" class="button danger" id="resetApp">
+                        Reset
+                    </button>
+                </div>
+            </section>
+        </div>
     </div>
 </dialog>

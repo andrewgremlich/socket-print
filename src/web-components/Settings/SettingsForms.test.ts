@@ -109,3 +109,29 @@ test("flow limit switch saves both enabled and disabled states", () => {
 		expect(settingsDb.setUseFlowLimit).toHaveBeenLastCalledWith(checked);
 	}
 });
+
+test("a number saves as soon as it changes and reports it", async () => {
+	vi.mocked(settingsDb.setFanSpeed).mockResolvedValue(1);
+	const input = root.querySelector<HTMLInputElement>("#fanSpeed");
+	input.value = "80";
+	input.dispatchEvent(new Event("change"));
+
+	expect(settingsDb.setFanSpeed).toHaveBeenCalledWith(80);
+	await vi.waitFor(() => expect(forms.saveStatus.textContent).toBe("Saved"));
+});
+
+test("an invalid number is not saved", () => {
+	const input = root.querySelector<HTMLInputElement>("#fanSpeed");
+	input.value = "150"; // max is 100
+	input.dispatchEvent(new Event("change"));
+
+	expect(settingsDb.setFanSpeed).not.toHaveBeenCalled();
+	expect(forms.saveStatus.textContent).toMatch(/^Not saved/);
+	expect(forms.saveStatus.classList.contains("error")).toBe(true);
+});
+
+test("pressing Enter saves without closing the dialog", () => {
+	const event = new Event("submit", { cancelable: true });
+	forms.form.dispatchEvent(event);
+	expect(event.defaultPrevented).toBe(true);
+});
