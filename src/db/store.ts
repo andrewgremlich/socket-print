@@ -1,5 +1,5 @@
+import { errorMessage } from "@/utils/errorMessage";
 import { appForm } from "@/utils/htmlElements";
-
 import { appendMaterialProfiles } from "./appendMaterialProfiles";
 import {
 	makeDefaultsKeyValues,
@@ -77,7 +77,7 @@ const initData = async () => {
 try {
 	await initData();
 } catch (error) {
-	const message = error instanceof Error ? error.message : String(error);
+	const message = errorMessage(error);
 	alert(
 		`App initialization failed: ${message}\n\nThis app requires IndexedDB storage. Try reloading, or check that storage is not blocked (e.g. private browsing mode).`,
 	);

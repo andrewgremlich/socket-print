@@ -23,6 +23,8 @@ export interface CalibrationPoint {
 }
 
 /**
+ * Must be in ascending RPM order.
+ *
  * Bench data from the client's extrusion test (E-only moves, 10 revolutions
  * per sample), taken before the barrel heater was replaced. Replace with
  * new measurements once the new heater is tuned and re-tested.
@@ -49,9 +51,6 @@ const REFERENCE_RPM = 50;
 const SCAN_STEP_RPM = 0.05;
 const EPSILON = 1e-9;
 
-const sorted = (calibration: CalibrationPoint[]) =>
-	[...calibration].sort((a, b) => a.rpm - b.rpm);
-
 /**
  * Grams per revolution at a screw speed. Linear between measurements; below
  * the slowest measurement it is held constant. Above the fastest it is also
@@ -61,7 +60,7 @@ export const gramsPerRevAtRpm = (
 	rpm: number,
 	calibration: CalibrationPoint[] = CALIBRATION,
 ): number => {
-	const points = sorted(calibration);
+	const points = calibration;
 	const first = points[0];
 	const last = points[points.length - 1];
 	if (rpm <= first.rpm) return first.gramsPerRev;
@@ -88,7 +87,7 @@ export const outputAtRpm = (
 export const peakOutput = (
 	calibration: CalibrationPoint[] = CALIBRATION,
 ): { rpm: number; gramsPerMinute: number } => {
-	const points = sorted(calibration);
+	const points = calibration;
 	const last = points[points.length - 1].rpm;
 	let best = { rpm: points[0].rpm, gramsPerMinute: 0 };
 
@@ -113,7 +112,7 @@ export const solveScrewRpm = (
 ): number | null => {
 	if (gramsPerMinute <= 0) return 0;
 
-	const points = sorted(calibration);
+	const points = calibration;
 	const first = points[0];
 	const last = points[points.length - 1];
 

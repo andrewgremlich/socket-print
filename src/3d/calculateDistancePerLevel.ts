@@ -14,39 +14,34 @@ const calculateDistancePerLevel = async (
 	const segments = await getCircularSegments();
 
 	for (const level of points) {
-		const accomodateForFullRevolution = (segments + 1) / level.length;
+		// Scale up to a full revolution when the level has fewer points.
+		const fullRevolutionScale = (segments + 1) / level.length;
 		let distance = 0;
 
 		for (let i = 1; i < level.length; i++) {
-			const prevPoint = level[i - 1];
-			const point = level[i];
-			const segmentDistance = point.distanceTo(prevPoint);
-			distance += segmentDistance;
+			distance += level[i].distanceTo(level[i - 1]);
 		}
 
-		distances.push(distance * accomodateForFullRevolution);
+		distances.push(distance * fullRevolutionScale);
 	}
 
 	return distances;
 };
 
 export const calculateFeedratePerLevel = async (points: Vector3[][]) => {
-	const distances = await calculateDistancePerLevel(points);
-	const timePerLayer = await getSecondsPerLayer();
-	const useSecondsPerLayer = await getUseSecondsPerLayer();
-	const useConstantSpeed = await getConstantSpeed();
-	const rawFeedrates = distances.map((distance) =>
-		round((distance * 60) / timePerLayer),
+	const [distances, secondsPerLayer, useSecondsPerLayer, constantSpeed] =
+		await Promise.all([
+			calculateDistancePerLevel(points),
+			getSecondsPerLayer(),
+			getUseSecondsPerLayer(),
+			getConstantSpeed(),
+		]);
+
+	// feedrate (mm/min) = layer length (mm) / seconds per layer * 60.
+	// Output correction adjusts E, not F (see planExtrusionPerLevel).
+	return distances.map((distance) =>
+		useSecondsPerLayer
+			? round((distance * 60) / secondsPerLayer)
+			: constantSpeed,
 	);
-
-	// distance in mm
-	// 8 seconds per layer (make programmable)
-	// formula conversion: feedrate = (mm distance / sec per layer) * 60 sec / 1 min
-	// gets standard mm/min feedrate
-
-	// Output correction adjusts E, not F, so seconds per layer is preserved.
-	// See planExtrusionPerLevel.
-	return useSecondsPerLayer
-		? rawFeedrates
-		: Array.from({ length: distances.length }, () => useConstantSpeed);
 };

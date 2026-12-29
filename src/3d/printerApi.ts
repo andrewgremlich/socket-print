@@ -103,26 +103,6 @@ export function isNewerVersion(current: string, latest: string): boolean {
 	return lPat > cPat;
 }
 
-export async function pollUntilOnline(
-	ipAddress: string,
-	options: { intervalMs?: number; timeoutMs?: number } = {},
-): Promise<void> {
-	const { intervalMs = 3000, timeoutMs = 120_000 } = options;
-	const deadline = Date.now() + timeoutMs;
-
-	while (Date.now() < deadline) {
-		await new Promise((r) => setTimeout(r, intervalMs));
-		try {
-			await connectToPrinter(ipAddress);
-			return;
-		} catch {
-			// still rebooting, keep polling
-		}
-	}
-
-	throw new Error("Printer did not come back online within the timeout period");
-}
-
 // ---------------------------------------------------------------------------
 // Sessions
 //
@@ -144,9 +124,10 @@ function logRequest(
 	method: string,
 	url: string,
 	status: number | string,
-	elapsedMs: number,
+	startedAt: number,
 	extra = "",
 ) {
+	const elapsedMs = performance.now() - startedAt;
 	console.log(
 		`[BOARD-FILES] ${method} ${url} -> ${status} in ${elapsedMs.toFixed(0)}ms${extra}`,
 	);
@@ -185,24 +166,14 @@ export async function withPrinterSession<T>(
 				headers.set("X-Session-Key", String(sessionKey));
 			}
 
+			const method = init.method ?? "GET";
 			const startedAt = performance.now();
 			try {
 				const response = await fetch(url, { ...init, headers });
-				logRequest(
-					init.method ?? "GET",
-					url,
-					response.status,
-					performance.now() - startedAt,
-				);
+				logRequest(method, url, response.status, startedAt);
 				return response;
 			} catch (error) {
-				logRequest(
-					init.method ?? "GET",
-					url,
-					"NETWORK ERROR",
-					performance.now() - startedAt,
-					` (${error})`,
-				);
+				logRequest(method, url, "NETWORK ERROR", startedAt, ` (${error})`);
 				throw error;
 			}
 		},
@@ -225,6 +196,11 @@ export async function withPrinterSession<T>(
 // ---------------------------------------------------------------------------
 // File system endpoints
 // ---------------------------------------------------------------------------
+
+/** CRC32 as the uppercase hex string rr_upload expects. */
+function crc32Hex(bytes: Uint8Array): string {
+	return (crc32.buf(bytes, 0) >>> 0).toString(16).toUpperCase();
+}
 
 async function readErr(response: Response): Promise<number> {
 	const data: ErrorResponse = await response.json();
@@ -330,7 +306,7 @@ export async function uploadFile(
 	// Read the bytes once and send those rather than the Blob, so the checksum
 	// is computed over exactly what goes on the wire.
 	const bytes = new Uint8Array(await data.arrayBuffer());
-	const crcHex = decimalToHex(crc32.buf(bytes, 0) >>> 0);
+	const crcHex = crc32Hex(bytes);
 
 	const response = await session.request(
 		`/rr_upload?name=${encodeURIComponent(name)}&crc32=${crcHex}`,
@@ -351,39 +327,6 @@ export async function uploadFile(
 	}
 }
 
-/** GET /rr_delete. */
-export async function deleteFile(
-	session: PrinterSession,
-	name: string,
-	recursive = false,
-): Promise<boolean> {
-	const response = await session.request(
-		`/rr_delete?name=${encodeURIComponent(name)}${recursive ? "&recursive=yes" : ""}`,
-	);
-
-	if (!response.ok) {
-		throw new Error(`Could not delete ${name}: HTTP ${response.status}`);
-	}
-
-	return (await readErr(response)) === 0;
-}
-
-/** GET /rr_gcode followed by GET /rr_reply, returning the board's reply text. */
-export async function sendGCode(
-	session: PrinterSession,
-	gcode: string,
-): Promise<string> {
-	const response = await session.request(
-		`/rr_gcode?gcode=${encodeURIComponent(gcode)}`,
-	);
-
-	if (!response.ok) {
-		throw new Error(`Could not run ${gcode}: HTTP ${response.status}`);
-	}
-
-	return getReply(session);
-}
-
 /** GET /rr_reply. The board returns plain text, not JSON. */
 export async function getReply(session: PrinterSession): Promise<string> {
 	const response = await session.request("/rr_reply");
@@ -399,36 +342,20 @@ export async function getReply(session: PrinterSession): Promise<string> {
 // G-code job upload
 // ---------------------------------------------------------------------------
 
-async function calculateCRC32(binaryData: Blob): Promise<number> {
-	const buf = await binaryData.arrayBuffer();
-	return crc32.buf(new Uint8Array(buf), 0) >>> 0;
-}
-
-function decimalToHex(decimal: number) {
-	if (!Number.isInteger(decimal) || decimal < 0) {
-		throw new Error("Input must be a non-negative integer.");
-	}
-
-	return decimal.toString(16).toUpperCase();
-}
-
 export async function sendGCodeFile(binaryData: Blob, fileName: string) {
 	const ipAddress = await getIpAddress();
 	await connectToPrinter(ipAddress);
 
-	const crc = await calculateCRC32(binaryData);
-	const crcHex = decimalToHex(crc);
+	const bytes = new Uint8Array(await binaryData.arrayBuffer());
 
 	const response = await fetch(
 		`http://${ipAddress}/rr_upload?name=0:/gcodes/${encodeURIComponent(
 			fileName,
-		)}&crc32=${crcHex}`,
+		)}&crc32=${crc32Hex(bytes)}`,
 		{
 			method: "POST",
-			headers: {
-				"Content-Type": "application/octet-stream",
-			},
-			body: binaryData,
+			headers: { "Content-Type": "application/octet-stream" },
+			body: bytes,
 		},
 	);
 
@@ -436,9 +363,7 @@ export async function sendGCodeFile(binaryData: Blob, fileName: string) {
 		throw new Error("Network response was not ok");
 	}
 
-	const data: ErrorResponse = await response.json();
-
-	if (data.err !== 0) {
+	if ((await readErr(response)) !== 0) {
 		throw new Error("Upload failed");
 	}
 }

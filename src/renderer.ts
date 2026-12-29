@@ -30,7 +30,10 @@ import { type Mesh, Vector3 } from "three";
 import { blendHardEdges } from "@/3d/blendHardEdges";
 import { calculatePrintTime } from "@/3d/calculatePrintTime";
 import { generateGCode, writeGCodeFile } from "@/3d/generateGCode";
-import { formatLevelRanges, planExtrusionPerLevel } from "@/3d/planExtrusion";
+import {
+	describeExtrusionPlan,
+	planExtrusionPerLevel,
+} from "@/3d/planExtrusion";
 import { sendGCodeFile } from "@/3d/printerApi";
 import sliceWorker from "@/3d/sliceWorker?worker";
 import { Application } from "@/classes/Application";
@@ -39,6 +42,7 @@ import {
 	updateRotateValues,
 	updateTranslateValues,
 } from "@/db/appSettingsDbActions";
+import { errorMessage } from "@/utils/errorMessage";
 import {
 	activeFileName,
 	clearModelButton,
@@ -237,26 +241,13 @@ export async function slicingAction(sendToFile: boolean) {
 
 				estimatedPrintTime.textContent = printTime;
 
-				const limitedRanges = formatLevelRanges(plan.flowLimitedLevels);
-				const extrusionNotes = [
-					...(plan.correctOutput ? [';customInfo outputCorrection="on"'] : []),
-					...(plan.flowLimitedLevels.length
-						? [
-								`;flow limit: layers ${limitedRanges} need more than the extruder's measured output${plan.limitFlow ? " and were slowed" : ""}`,
-							]
-						: []),
-				];
-
-				if (plan.flowLimitedLevels.length && !plan.limitFlow) {
-					alert(
-						`${plan.flowLimitedLevels.length} layers (${limitedRanges}) need more material per minute than the extruder's measured output and will likely underextrude. Turn on "Slow Layers Over Extruder Output" in Settings to lengthen them.`,
-					);
-				}
+				const { notes, warning } = describeExtrusionPlan(plan);
+				if (warning) alert(warning);
 
 				const gcode = await generateGCode(blended, plan.feedrates, "y", {
 					estimatedTime: printTime,
 					eFactorPerLevel: plan.eFactors,
-					extrusionNotes,
+					extrusionNotes: notes,
 				});
 				const filePathName = `${printObject.mesh?.name}.gcode`;
 
@@ -268,15 +259,11 @@ export async function slicingAction(sendToFile: boolean) {
 					}
 				} catch (error) {
 					console.error("Failed to deliver G-code:", error);
-					alert(
-						`Failed to send G-code to printer: ${error instanceof Error ? error.message : String(error)}`,
-					);
+					alert(`Failed to send G-code to printer: ${errorMessage(error)}`);
 				}
 			} catch (error) {
 				console.error("Slicing pipeline failed:", error);
-				alert(
-					`Slicing failed: ${error instanceof Error ? error.message : String(error)}`,
-				);
+				alert(`Slicing failed: ${errorMessage(error)}`);
 			} finally {
 				progressBar.reset();
 				worker.terminate();

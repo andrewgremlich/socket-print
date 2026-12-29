@@ -1,35 +1,90 @@
-import {
-	getCircularSegments,
-	getConstantSpeed,
-	getCupHeaterHoldTime,
-	getCupHeaterTemperatureTolerance,
-	getCupTransitionSpeed,
-	getEPerRevolution,
-	getFanSpeed,
-	getLineWidthAdjustment,
-	getSecondsPerLayer,
-	getStartingCupLayerHeight,
-	getTestCylinderHeight,
-	getTestCylinderInnerDiameter,
-	getUseFlowLimit,
-	getUseOutputCorrection,
-	getUseSecondsPerLayer,
-	setCircularSegments,
-	setConstantSpeed,
-	setCupHeaterHoldTime,
-	setCupHeaterTemperatureTolerance,
-	setCupTransitionSpeed,
-	setEPerRevolution,
-	setFanSpeed,
-	setLineWidthAdjustment,
-	setSecondsPerLayer,
-	setStartingCupLayerHeight,
-	setTestCylinderHeight,
-	setTestCylinderInnerDiameter,
-	setUseFlowLimit,
-	setUseOutputCorrection,
-	setUseSecondsPerLayer,
-} from "@/db/appSettingsDbActions";
+import * as settings from "@/db/appSettingsDbActions";
+
+type Field<T> = {
+	get: () => Promise<T>;
+	set: (value: T) => Promise<unknown>;
+};
+
+/** Numeric inputs of the main settings form, keyed by input id/name. */
+const NUMBER_FIELDS: Record<string, Field<number>> = {
+	startingCupLayerHeight: {
+		get: settings.getStartingCupLayerHeight,
+		set: settings.setStartingCupLayerHeight,
+	},
+	lineWidthAdjustment: {
+		get: settings.getLineWidthAdjustment,
+		set: settings.setLineWidthAdjustment,
+	},
+	circularResolution: {
+		get: settings.getCircularSegments,
+		set: settings.setCircularSegments,
+	},
+	secondsPerLayer: {
+		get: settings.getSecondsPerLayer,
+		set: settings.setSecondsPerLayer,
+	},
+	constantSpeed: {
+		get: settings.getConstantSpeed,
+		set: settings.setConstantSpeed,
+	},
+	ePerRevolution: {
+		get: settings.getEPerRevolution,
+		set: settings.setEPerRevolution,
+	},
+	fanSpeed: { get: settings.getFanSpeed, set: settings.setFanSpeed },
+	cupTransitionSpeed: {
+		get: settings.getCupTransitionSpeed,
+		set: settings.setCupTransitionSpeed,
+	},
+	cupHeaterHoldTime: {
+		get: settings.getCupHeaterHoldTime,
+		set: settings.setCupHeaterHoldTime,
+	},
+	cupHeaterTemperatureTolerance: {
+		get: settings.getCupHeaterTemperatureTolerance,
+		set: settings.setCupHeaterTemperatureTolerance,
+	},
+};
+
+/** Inputs of the test cylinder form. */
+const TEST_CYLINDER_FIELDS: Record<string, Field<number>> = {
+	testCylinderHeight: {
+		get: settings.getTestCylinderHeight,
+		set: settings.setTestCylinderHeight,
+	},
+	testCylinderInnerDiameter: {
+		get: settings.getTestCylinderInnerDiameter,
+		set: settings.setTestCylinderInnerDiameter,
+	},
+};
+
+/** Checkboxes, saved as soon as they change. */
+const CHECKBOX_FIELDS: Record<string, Field<boolean>> = {
+	useSecondsPerLayer: {
+		get: settings.getUseSecondsPerLayer,
+		set: settings.setUseSecondsPerLayer,
+	},
+	useOutputCorrection: {
+		get: settings.getUseOutputCorrection,
+		set: settings.setUseOutputCorrection,
+	},
+	useFlowLimit: {
+		get: settings.getUseFlowLimit,
+		set: settings.setUseFlowLimit,
+	},
+};
+
+const saveNumbers = (
+	form: HTMLFormElement,
+	fields: Record<string, Field<number>>,
+) => {
+	const data = new FormData(form);
+	return Promise.all(
+		Object.entries(fields).map(([name, { set }]) =>
+			set(Number(data.get(name))),
+		),
+	);
+};
 
 export class SettingsForms {
 	form: HTMLFormElement;
@@ -37,160 +92,57 @@ export class SettingsForms {
 	useSecondsPerLayer: HTMLInputElement;
 
 	constructor(private shadowRoot: ShadowRoot) {
-		this.form = this.shadowRoot.getElementById(
-			"settingsForm",
-		) as HTMLFormElement;
-		this.testCylinderForm = this.shadowRoot.getElementById(
-			"testCylinderSettings",
-		) as HTMLFormElement;
-		this.useSecondsPerLayer = this.shadowRoot.getElementById(
-			"useSecondsPerLayer",
-		) as HTMLInputElement;
-		this.shadowRoot
-			.getElementById("useOutputCorrection")
-			.addEventListener("change", (evt) => {
-				setUseOutputCorrection((evt.currentTarget as HTMLInputElement).checked);
+		this.form = this.#el<HTMLFormElement>("settingsForm");
+		this.testCylinderForm = this.#el<HTMLFormElement>("testCylinderSettings");
+		this.useSecondsPerLayer = this.#el("useSecondsPerLayer");
+
+		for (const [id, { set }] of Object.entries(CHECKBOX_FIELDS)) {
+			this.#el(id).addEventListener("change", (evt) => {
+				set((evt.currentTarget as HTMLInputElement).checked);
 			});
-		this.shadowRoot
-			.getElementById("useFlowLimit")
-			.addEventListener("change", (evt) => {
-				setUseFlowLimit((evt.currentTarget as HTMLInputElement).checked);
-			});
+		}
+
 		this.form.addEventListener("submit", (evt) => this.saveSettings(evt));
 		this.testCylinderForm.addEventListener("submit", (evt) =>
 			this.saveTestCylinderSettings(evt),
 		);
-		this.useSecondsPerLayer.addEventListener("change", (evt) => {
-			const value = (evt.currentTarget as HTMLInputElement).checked;
-			setUseSecondsPerLayer(value);
-		});
+	}
+
+	#el<T extends HTMLElement = HTMLInputElement>(id: string): T | null {
+		return this.shadowRoot.getElementById(id) as T | null;
 	}
 
 	async saveSettings(e: SubmitEvent) {
-		const settingsForm = new FormData(e.target as HTMLFormElement);
-		const tasks: Promise<unknown>[] = [];
-
-		const startingCupLayerHeightVal = Number(
-			settingsForm.get("startingCupLayerHeight"),
-		);
-		tasks.push(setStartingCupLayerHeight(startingCupLayerHeightVal));
-
-		const lineWidthAdjustmentVal = Number(
-			settingsForm.get("lineWidthAdjustment"),
-		);
-		tasks.push(setLineWidthAdjustment(lineWidthAdjustmentVal));
-
-		const circularSegmentsVal = Number(settingsForm.get("circularResolution"));
-		tasks.push(setCircularSegments(circularSegmentsVal));
-
-		const constantSpeed = Number(settingsForm.get("constantSpeed"));
-		const secondsPerLayerVal = Number(settingsForm.get("secondsPerLayer"));
-
-		tasks.push(setSecondsPerLayer(secondsPerLayerVal));
-		tasks.push(setConstantSpeed(constantSpeed));
-
-		const ePerRevolutionVal = Number(settingsForm.get("ePerRevolution"));
-		tasks.push(setEPerRevolution(ePerRevolutionVal));
-
-		const fanSpeed = Number(settingsForm.get("fanSpeed"));
-		tasks.push(setFanSpeed(fanSpeed));
-
-		tasks.push(
-			setCupTransitionSpeed(Number(settingsForm.get("cupTransitionSpeed"))),
-		);
-		tasks.push(
-			setCupHeaterHoldTime(Number(settingsForm.get("cupHeaterHoldTime"))),
-		);
-
-		tasks.push(
-			setCupHeaterTemperatureTolerance(
-				Number(settingsForm.get("cupHeaterTemperatureTolerance")),
-			),
-		);
-
-		if (tasks.length) {
-			await Promise.all(tasks);
-		}
+		await saveNumbers(e.target as HTMLFormElement, NUMBER_FIELDS);
 	}
 
 	async saveTestCylinderSettings(evt: Event) {
+		// Keep the dialog open.
 		evt.preventDefault();
-
-		const formData = new FormData(this.testCylinderForm);
-		const settings = Object.fromEntries(formData.entries());
-
-		await Promise.all([
-			setTestCylinderHeight(+settings.testCylinderHeight),
-			setTestCylinderInnerDiameter(+settings.testCylinderInnerDiameter),
-		]);
+		await saveNumbers(this.testCylinderForm, TEST_CYLINDER_FIELDS);
 	}
 
 	async loadDataIntoForm() {
-		const [
-			startingCupLayerHeight,
-			lineWidthAdjustment,
-			circularSegments,
-			testCylinderHeight,
-			testCylinderInnerDiameter,
-			secondsPerLayer,
-			ePerRevolution,
-			useSecondsPerLayer,
-			useOutputCorrection,
-			useFlowLimit,
-			constantSpeed,
-			fanSpeed,
-			cupTransitionSpeed,
-			cupHeaterHoldTime,
-			cupHeaterTemperatureTolerance,
-		] = await Promise.all([
-			getStartingCupLayerHeight(),
-			getLineWidthAdjustment(),
-			getCircularSegments(),
-			getTestCylinderHeight(),
-			getTestCylinderInnerDiameter(),
-			getSecondsPerLayer(),
-			getEPerRevolution(),
-			getUseSecondsPerLayer(),
-			getUseOutputCorrection(),
-			getUseFlowLimit(),
-			getConstantSpeed(),
-			getFanSpeed(),
-			getCupTransitionSpeed(),
-			getCupHeaterHoldTime(),
-			getCupHeaterTemperatureTolerance(),
-		]);
+		const fields: [string, Field<number | boolean>][] = [
+			...Object.entries(NUMBER_FIELDS),
+			...Object.entries(TEST_CYLINDER_FIELDS),
+			...Object.entries(CHECKBOX_FIELDS),
+		] as [string, Field<number | boolean>][];
 
-		const mainSettingMap: Record<string, number | boolean> = {
-			startingCupLayerHeight,
-			lineWidthAdjustment,
-			circularResolution: circularSegments,
-			secondsPerLayer,
-			ePerRevolution,
-			testCylinderHeight,
-			testCylinderInnerDiameter,
-			constantSpeed,
-			fanSpeed,
-			cupTransitionSpeed,
-			cupHeaterHoldTime,
-			cupHeaterTemperatureTolerance,
-			useSecondsPerLayer,
-			useOutputCorrection,
-			useFlowLimit,
-		};
+		const values = await Promise.all(fields.map(([, { get }]) => get()));
 
-		Object.entries(mainSettingMap).forEach(([key, value]) => {
-			const input = this.shadowRoot.querySelector(
-				`#${key}`,
-			) as HTMLInputElement;
+		fields.forEach(([id], i) => {
+			const input = this.#el(id);
+			const value = values[i];
 
-			if (input && input.type === "checkbox") {
-				input.checked = Boolean(value);
-			} else if (input) {
-				input.value = value.toString();
-			} else {
+			if (!input) {
 				console.warn(
-					`Input element with id "${key}" not found in settings form.`,
+					`Input element with id "${id}" not found in settings form.`,
 				);
+			} else if (input.type === "checkbox") {
+				input.checked = Boolean(value);
+			} else {
+				input.value = value.toString();
 			}
 		});
 	}

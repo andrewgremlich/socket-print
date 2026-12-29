@@ -1,3 +1,4 @@
+import { errorMessage } from "@/utils/errorMessage";
 import type {
 	BoardFileGroup,
 	BoardFileGroupName,
@@ -38,7 +39,7 @@ function assetUrl(group: BoardFileGroupName, fileName: string): string {
 	return `/board-files/${group}/${encodeURIComponent(fileName)}`;
 }
 
-export async function fetchManifest(): Promise<BoardFilesManifest> {
+async function fetchManifest(): Promise<BoardFilesManifest> {
 	const response = await fetch("/board-files/manifest.json", {
 		cache: "no-cache",
 	});
@@ -178,7 +179,7 @@ async function uploadGroup(
 			};
 			console.log(`${name}/${fileName} uploaded (${blob.size} B)`);
 		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
+			const message = errorMessage(error);
 			result = {
 				group: name,
 				file: fileName,
@@ -262,7 +263,7 @@ async function flashScreenFirmware(
 
 		return { binary: binaryName, ok: true, reply };
 	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
+		const message = errorMessage(error);
 		console.warn(`Screen firmware flash failed: ${message}`);
 		return { binary: binaryName, ok: false, reply: "", error: message };
 	}

@@ -5,6 +5,9 @@ import type {
 	FormValues,
 } from "./types";
 
+const formValue = async (name: keyof FormValues) =>
+	(await db.formValues.where("name").equals(name).first())?.value;
+
 export const getFormKeyValues = async () => {
 	return await db.formValues.toArray();
 };
@@ -12,64 +15,25 @@ export const getFormKeyValues = async () => {
 export const setFormValues = async (
 	settings: DefaultKeyValueCollectionValues,
 ) => {
-	const settingsArray = Object.entries(settings).map(([name, value]) => ({
-		name,
-		value,
-	}));
-
-	for (const setting of settingsArray) {
-		await db.formValues
-			.where("name")
-			.equals(setting.name)
-			.modify({ value: setting.value });
+	for (const [name, value] of Object.entries(settings)) {
+		await db.formValues.where("name").equals(name).modify({ value });
 	}
 };
 
-export const getIpAddress = async () => {
-	const ipAddress = await db.formValues
-		.where("name")
-		.equals("ipAddress")
-		.first();
-	const ipAddressValue = (ipAddress?.value as string) ?? "";
+export const getIpAddress = async () =>
+	((await formValue("ipAddress")) as string) ?? "";
 
-	return ipAddressValue;
-};
+export const getLockPosition = async () =>
+	(await formValue("lockPosition")) as FormValues["lockPosition"];
 
-export const getLockPosition = async () => {
-	const lockPosition = await db.formValues
-		.where("name")
-		.equals("lockPosition")
-		.first();
+export const getCupSize = async () => (await formValue("cupSize")) as CupSize;
 
-	return lockPosition?.value as FormValues["lockPosition"];
-};
+export const getCupSizeHeight = async () => (await getCupSize()).height;
 
-export const getCupSize = async () => {
-	const cupSize = await db.formValues.where("name").equals("cupSize").first();
-	return cupSize.value as CupSize;
-};
+export const getNozzleSize = async () => Number(await formValue("nozzleSize"));
 
-export const getCupSizeHeight = async () => {
-	const cupSize = await getCupSize();
-	return cupSize.height;
-};
-
-export const getNozzleSize = async () => {
-	const nozzleSize = await db.formValues
-		.where("name")
-		.equals("nozzleSize")
-		.first();
-	return Number(nozzleSize.value);
-};
-
-export const getLayerHeight = async () => {
-	const layerHeight = await db.formValues
-		.where("name")
-		.equals("layerHeight")
-		.first();
-
-	return Number(layerHeight.value);
-};
+export const getLayerHeight = async () =>
+	Number(await formValue("layerHeight"));
 
 export const saveActiveMaterialProfile = async (
 	activeMaterialProfile: string,

@@ -10,6 +10,7 @@ import type {
 	GroupStatus,
 } from "@/3d/boardFileTypes";
 import { getIpAddress } from "@/db/formValuesDbActions";
+import { errorMessage } from "@/utils/errorMessage";
 
 // The macro groups install together; the screen firmware is flashed on its own
 // so an operator never reflashes the PanelDue just to push a macro change.
@@ -29,36 +30,24 @@ export class PrinterMaintenance {
 	#groupStatuses: GroupStatus[] = [];
 
 	constructor(private shadowRoot: ShadowRoot) {
-		this.printerStatusSpan = this.shadowRoot.getElementById(
-			"printerStatus",
-		) as HTMLSpanElement;
-		this.screenFirmwareContainer = this.shadowRoot.getElementById(
+		this.printerStatusSpan = this.#el<HTMLSpanElement>("printerStatus");
+		this.screenFirmwareContainer = this.#el<HTMLDivElement>(
 			"screenFirmwareContainer",
-		) as HTMLDivElement;
-		this.flashScreenFirmwareButton = this.shadowRoot.getElementById(
+		);
+		this.flashScreenFirmwareButton = this.#el<HTMLButtonElement>(
 			"flashScreenFirmwareButton",
-		) as HTMLButtonElement;
-		this.screenFirmwareStatus = this.shadowRoot.getElementById(
+		);
+		this.screenFirmwareStatus = this.#el<HTMLParagraphElement>(
 			"screenFirmwareStatus",
-		) as HTMLParagraphElement;
-		this.screenFirmwareLog = this.shadowRoot.getElementById(
-			"screenFirmwareLog",
-		) as HTMLOListElement;
-		this.installBoardFilesButton = this.shadowRoot.getElementById(
+		);
+		this.screenFirmwareLog = this.#el<HTMLOListElement>("screenFirmwareLog");
+		this.installBoardFilesButton = this.#el<HTMLButtonElement>(
 			"installBoardFilesButton",
-		) as HTMLButtonElement;
-		this.restartBoardButton = this.shadowRoot.getElementById(
-			"restartBoardButton",
-		) as HTMLButtonElement;
-		this.boardFileStatus = this.shadowRoot.getElementById(
-			"boardFileStatus",
-		) as HTMLParagraphElement;
-		this.boardFileProgress = this.shadowRoot.getElementById(
-			"boardFileProgress",
-		) as HTMLProgressElement;
-		this.boardFileLog = this.shadowRoot.getElementById(
-			"boardFileLog",
-		) as HTMLOListElement;
+		);
+		this.restartBoardButton = this.#el<HTMLButtonElement>("restartBoardButton");
+		this.boardFileStatus = this.#el<HTMLParagraphElement>("boardFileStatus");
+		this.boardFileProgress = this.#el<HTMLProgressElement>("boardFileProgress");
+		this.boardFileLog = this.#el<HTMLOListElement>("boardFileLog");
 		this.installBoardFilesButton.addEventListener("click", () =>
 			this.performBoardFileInstall(),
 		);
@@ -87,6 +76,10 @@ export class PrinterMaintenance {
 			const span = this.#statusSpanFor(group);
 			if (span) span.textContent = "Checking...";
 		}
+	}
+
+	#el<T extends HTMLElement>(id: string): T {
+		return this.shadowRoot.getElementById(id) as T;
 	}
 
 	#statusSpanFor(group: BoardFileGroupName): HTMLSpanElement | null {
@@ -172,10 +165,7 @@ export class PrinterMaintenance {
 			this.printerStatusSpan.textContent = "Yes";
 		} catch (error) {
 			this.printerStatusSpan.textContent = "No";
-			this.#setBoardFileStatus(
-				`Not connected: ${error instanceof Error ? error.message : String(error)}`,
-				true,
-			);
+			this.#setBoardFileStatus(`Not connected: ${errorMessage(error)}`, true);
 			return;
 		}
 
@@ -207,7 +197,7 @@ export class PrinterMaintenance {
 			this.#groupStatuses = [];
 			this.installBoardFilesButton.disabled = true;
 			this.#setBoardFileStatus(
-				`Could not check board files: ${error instanceof Error ? error.message : String(error)}`,
+				`Could not check board files: ${errorMessage(error)}`,
 				true,
 			);
 		}
@@ -270,10 +260,7 @@ export class PrinterMaintenance {
 
 			await this.checkBoardFileStatus();
 		} catch (error) {
-			this.#setBoardFileStatus(
-				`Install failed: ${error instanceof Error ? error.message : String(error)}`,
-				true,
-			);
+			this.#setBoardFileStatus(`Install failed: ${errorMessage(error)}`, true);
 			this.installBoardFilesButton.disabled = false;
 		} finally {
 			this.boardFileProgress.style.display = "none";
@@ -359,7 +346,7 @@ export class PrinterMaintenance {
 			this.#reportFlashOutcome(summary.screenFlash);
 		} catch (error) {
 			this.#setScreenFirmwareStatus(
-				`Flash failed: ${error instanceof Error ? error.message : String(error)}`,
+				`Flash failed: ${errorMessage(error)}`,
 				true,
 			);
 		} finally {
@@ -377,10 +364,7 @@ export class PrinterMaintenance {
 				"Restart sent. The board will be offline for a few seconds.",
 			);
 		} catch (error) {
-			this.#setBoardFileStatus(
-				`Restart failed: ${error instanceof Error ? error.message : String(error)}`,
-				true,
-			);
+			this.#setBoardFileStatus(`Restart failed: ${errorMessage(error)}`, true);
 		} finally {
 			this.restartBoardButton.disabled = false;
 		}

@@ -4,7 +4,11 @@ import {
 	getUseFlowLimit,
 	getUseOutputCorrection,
 } from "@/db/appSettingsDbActions";
-import { formatLevelRanges, planExtrusionPerLevel } from "./planExtrusion";
+import {
+	describeExtrusionPlan,
+	formatLevelRanges,
+	planExtrusionPerLevel,
+} from "./planExtrusion";
 
 vi.mock("@/db/appSettingsDbActions", () => ({
 	getCircularSegments: vi.fn().mockResolvedValue(3),
@@ -68,4 +72,35 @@ describe("planExtrusionPerLevel", () => {
 test("formatLevelRanges groups consecutive levels, 1-based", () => {
 	expect(formatLevelRanges([0, 1, 2, 5, 7, 8])).toBe("1-3, 6, 8-9");
 	expect(formatLevelRanges([])).toBe("");
+});
+
+describe("describeExtrusionPlan", () => {
+	const base = {
+		feedrates: [] as number[],
+		eFactors: [] as number[],
+		correctOutput: true,
+		limitFlow: false,
+	};
+
+	test("warns when layers are limited and slowing is off", () => {
+		const { notes, warning } = describeExtrusionPlan({
+			...base,
+			flowLimitedLevels: [4, 5],
+		});
+		expect(notes).toEqual([
+			';customInfo outputCorrection="on"',
+			";flow limit: layers 5-6 need more than the extruder's measured output",
+		]);
+		expect(warning).toContain("2 layers (5-6)");
+	});
+
+	test("notes slowed layers without warning", () => {
+		const { notes, warning } = describeExtrusionPlan({
+			...base,
+			limitFlow: true,
+			flowLimitedLevels: [0],
+		});
+		expect(notes[1]).toContain("and were slowed");
+		expect(warning).toBeNull();
+	});
 });

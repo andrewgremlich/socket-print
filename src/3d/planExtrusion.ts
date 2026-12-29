@@ -92,6 +92,32 @@ export const planExtrusionPerLevel = async (
 	};
 };
 
+/**
+ * G-code header comments for a plan, plus a warning for the operator when
+ * layers will underextrude and slowing is off.
+ */
+export const describeExtrusionPlan = (
+	plan: ExtrusionPlan,
+): { notes: string[]; warning: string | null } => {
+	const limited = plan.flowLimitedLevels;
+	const ranges = formatLevelRanges(limited);
+	const notes: string[] = [];
+
+	if (plan.correctOutput) notes.push(';customInfo outputCorrection="on"');
+	if (limited.length) {
+		notes.push(
+			`;flow limit: layers ${ranges} need more than the extruder's measured output${plan.limitFlow ? " and were slowed" : ""}`,
+		);
+	}
+
+	const warning =
+		limited.length && !plan.limitFlow
+			? `${limited.length} layers (${ranges}) need more material per minute than the extruder's measured output and will likely underextrude. Turn on "Slow Layers Over Extruder Output" in Settings to lengthen them.`
+			: null;
+
+	return { notes, warning };
+};
+
 /** Groups 0-based levels into 1-based ranges, e.g. "12-40, 44". */
 export const formatLevelRanges = (levels: number[]): string => {
 	const ranges: string[] = [];

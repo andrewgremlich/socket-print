@@ -1,6 +1,10 @@
 import { ceil, floor } from "mathjs";
 import type { Vector3 } from "three";
 
+/**
+ * Sums each level's path length, plus the move from the previous level's end
+ * to its start, divided by that level's feedrate (mm/min).
+ */
 export async function calculatePrintTime(
 	levelsOfPoints: Vector3[][],
 	feedratePerLevel: number[],
@@ -9,73 +13,29 @@ export async function calculatePrintTime(
 		return "0m 0s";
 	}
 
-	let totalDistance = 0;
+	let totalMinutes = 0;
 
-	// Sum path length within each layer
 	for (let i = 0; i < levelsOfPoints.length; i++) {
-		const layer = levelsOfPoints[i];
-		let layerDistance = 0;
+		const level = levelsOfPoints[i];
+		const previous = levelsOfPoints[i - 1];
+		let distance = 0;
 
-		for (let j = 1; j < layer.length; j++) {
-			const p1 = layer[j - 1];
-			const p2 = layer[j];
-			if (p1 && p2) {
-				layerDistance += p2.distanceTo(p1);
-			}
+		for (let j = 1; j < level.length; j++) {
+			distance += level[j].distanceTo(level[j - 1]);
 		}
 
-		if (feedratePerLevel[i] === 0) {
-			console.warn(
-				"Feedrate for layer",
-				i,
-				"is 0, skipping distance calculation",
-			);
+		if (previous?.length && level.length) {
+			distance += level[0].distanceTo(previous[previous.length - 1]);
+		}
+
+		if (feedratePerLevel[i] === 0 || distance === 0) {
+			console.warn("Layer", i, "has no feedrate or distance, skipping");
 			continue;
 		}
 
-		if (layerDistance === 0) {
-			console.warn("Layer", i, "has no distance, skipping");
-			continue;
-		}
-
-		totalDistance += layerDistance / feedratePerLevel[i];
+		totalMinutes += distance / feedratePerLevel[i];
 	}
 
-	// Add distance from end of one layer to start of next
-	for (let i = 1; i < levelsOfPoints.length; i++) {
-		const prevLayer = levelsOfPoints[i - 1];
-		const currLayer = levelsOfPoints[i];
-		let layerDistance = 0;
-
-		if (prevLayer.length > 0 && currLayer.length > 0) {
-			const p1 = prevLayer[prevLayer.length - 1];
-			const p2 = currLayer[0];
-			if (p1 && p2) {
-				layerDistance += p2.distanceTo(p1);
-			}
-		}
-
-		if (feedratePerLevel[i] === 0) {
-			console.warn(
-				"Feedrate for layer",
-				i,
-				"is 0, skipping distance calculation",
-			);
-			continue;
-		}
-
-		if (layerDistance === 0) {
-			console.warn("Layer", i, "has no distance, skipping");
-			continue;
-		}
-
-		totalDistance += layerDistance / feedratePerLevel[i];
-	}
-
-	const totalSeconds = ceil(totalDistance * 60);
-	const minutes = floor(totalSeconds / 60);
-	const seconds = totalSeconds % 60;
-	const estimatedPrintTimeString = `${minutes}m ${seconds}s`;
-
-	return estimatedPrintTimeString;
+	const totalSeconds = ceil(totalMinutes * 60);
+	return `${floor(totalSeconds / 60)}m ${totalSeconds % 60}s`;
 }

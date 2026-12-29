@@ -1,5 +1,6 @@
 import { sendGCodeFile } from "@/3d/printerApi";
 import { getIpAddress } from "@/db/formValuesDbActions";
+import { errorMessage } from "@/utils/errorMessage";
 
 export class ExtrusionTest {
 	extrusionTestGcodeButton: HTMLButtonElement;
@@ -60,7 +61,7 @@ export class ExtrusionTest {
 			);
 		} catch (error) {
 			this.#setExtrusionTestStatus(
-				`Upload failed: ${error instanceof Error ? error.message : String(error)}`,
+				`Upload failed: ${errorMessage(error)}`,
 				true,
 			);
 		} finally {
