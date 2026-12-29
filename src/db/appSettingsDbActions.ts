@@ -291,3 +291,18 @@ export const setUseOutputCorrection = async (useOutputCorrection: boolean) => {
 		.equals("useOutputCorrection")
 		.modify({ value: useOutputCorrection });
 };
+
+export const getUseFlowLimit = async (): Promise<boolean> => {
+	const setting = await db.appSettings
+		.where("name")
+		.equals("useFlowLimit")
+		.first();
+	return Boolean(setting?.value);
+};
+
+export const setUseFlowLimit = async (useFlowLimit: boolean) => {
+	return await db.appSettings
+		.where("name")
+		.equals("useFlowLimit")
+		.modify({ value: useFlowLimit });
+};

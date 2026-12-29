@@ -28,9 +28,9 @@ import {
 import { ceil } from "mathjs";
 import { type Mesh, Vector3 } from "three";
 import { blendHardEdges } from "@/3d/blendHardEdges";
-import { calculateFeedratePerLevel } from "@/3d/calculateDistancePerLevel";
 import { calculatePrintTime } from "@/3d/calculatePrintTime";
 import { generateGCode, writeGCodeFile } from "@/3d/generateGCode";
+import { formatLevelRanges, planExtrusionPerLevel } from "@/3d/planExtrusion";
 import { sendGCodeFile } from "@/3d/printerApi";
 import sliceWorker from "@/3d/sliceWorker?worker";
 import { Application } from "@/classes/Application";
@@ -232,13 +232,31 @@ export async function slicingAction(sendToFile: boolean) {
 				}
 
 				const blended = blendHardEdges(vectors, 1);
-				const feedratePerLevel = await calculateFeedratePerLevel(blended);
-				const printTime = await calculatePrintTime(blended, feedratePerLevel);
+				const plan = await planExtrusionPerLevel(blended);
+				const printTime = await calculatePrintTime(blended, plan.feedrates);
 
 				estimatedPrintTime.textContent = printTime;
 
-				const gcode = await generateGCode(blended, feedratePerLevel, "y", {
+				const limitedRanges = formatLevelRanges(plan.flowLimitedLevels);
+				const extrusionNotes = [
+					...(plan.correctOutput ? [';customInfo outputCorrection="on"'] : []),
+					...(plan.flowLimitedLevels.length
+						? [
+								`;flow limit: layers ${limitedRanges} need more than the extruder's measured output${plan.limitFlow ? " and were slowed" : ""}`,
+							]
+						: []),
+				];
+
+				if (plan.flowLimitedLevels.length && !plan.limitFlow) {
+					alert(
+						`${plan.flowLimitedLevels.length} layers (${limitedRanges}) need more material per minute than the extruder's measured output and will likely underextrude. Turn on "Slow Layers Over Extruder Output" in Settings to lengthen them.`,
+					);
+				}
+
+				const gcode = await generateGCode(blended, plan.feedrates, "y", {
 					estimatedTime: printTime,
+					eFactorPerLevel: plan.eFactors,
+					extrusionNotes,
 				});
 				const filePathName = `${printObject.mesh?.name}.gcode`;
 

@@ -4,11 +4,8 @@ import {
 	getCircularSegments,
 	getConstantSpeed,
 	getSecondsPerLayer,
-	getUseOutputCorrection,
 	getUseSecondsPerLayer,
 } from "@/db/appSettingsDbActions";
-
-import { correctFeedratesForOutput } from "@/utils/outputCorrection";
 
 const calculateDistancePerLevel = async (
 	points: Vector3[][],
@@ -38,7 +35,6 @@ export const calculateFeedratePerLevel = async (points: Vector3[][]) => {
 	const timePerLayer = await getSecondsPerLayer();
 	const useSecondsPerLayer = await getUseSecondsPerLayer();
 	const useConstantSpeed = await getConstantSpeed();
-	const useOutputCorrection = await getUseOutputCorrection();
 	const rawFeedrates = distances.map((distance) =>
 		round((distance * 60) / timePerLayer),
 	);
@@ -48,9 +44,9 @@ export const calculateFeedratePerLevel = async (points: Vector3[][]) => {
 	// formula conversion: feedrate = (mm distance / sec per layer) * 60 sec / 1 min
 	// gets standard mm/min feedrate
 
+	// Output correction adjusts E, not F, so seconds per layer is preserved.
+	// See planExtrusionPerLevel.
 	return useSecondsPerLayer
-		? useOutputCorrection
-			? correctFeedratesForOutput(rawFeedrates)
-			: rawFeedrates
+		? rawFeedrates
 		: Array.from({ length: distances.length }, () => useConstantSpeed);
 };

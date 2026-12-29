@@ -11,6 +11,7 @@ import {
 	getStartingCupLayerHeight,
 	getTestCylinderHeight,
 	getTestCylinderInnerDiameter,
+	getUseFlowLimit,
 	getUseOutputCorrection,
 	getUseSecondsPerLayer,
 	setCircularSegments,
@@ -25,6 +26,7 @@ import {
 	setStartingCupLayerHeight,
 	setTestCylinderHeight,
 	setTestCylinderInnerDiameter,
+	setUseFlowLimit,
 	setUseOutputCorrection,
 	setUseSecondsPerLayer,
 } from "@/db/appSettingsDbActions";
@@ -48,6 +50,11 @@ export class SettingsForms {
 			.getElementById("useOutputCorrection")
 			.addEventListener("change", (evt) => {
 				setUseOutputCorrection((evt.currentTarget as HTMLInputElement).checked);
+			});
+		this.shadowRoot
+			.getElementById("useFlowLimit")
+			.addEventListener("change", (evt) => {
+				setUseFlowLimit((evt.currentTarget as HTMLInputElement).checked);
 			});
 		this.form.addEventListener("submit", (evt) => this.saveSettings(evt));
 		this.testCylinderForm.addEventListener("submit", (evt) =>
@@ -129,6 +136,7 @@ export class SettingsForms {
 			ePerRevolution,
 			useSecondsPerLayer,
 			useOutputCorrection,
+			useFlowLimit,
 			constantSpeed,
 			fanSpeed,
 			cupTransitionSpeed,
@@ -144,6 +152,7 @@ export class SettingsForms {
 			getEPerRevolution(),
 			getUseSecondsPerLayer(),
 			getUseOutputCorrection(),
+			getUseFlowLimit(),
 			getConstantSpeed(),
 			getFanSpeed(),
 			getCupTransitionSpeed(),
@@ -166,6 +175,7 @@ export class SettingsForms {
 			cupHeaterTemperatureTolerance,
 			useSecondsPerLayer,
 			useOutputCorrection,
+			useFlowLimit,
 		};
 
 		Object.entries(mainSettingMap).forEach(([key, value]) => {

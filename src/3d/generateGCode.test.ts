@@ -83,3 +83,21 @@ test("uses the configured cup heater temperature tolerance", async () => {
 	expect(gcode).toContain("M116 H2 S2.5 ; wait for cup temperature +/-2.5C");
 	expect(gcode).toContain("M116 P0 S2");
 });
+
+test("scales E by the level's factor and leaves F alone", async () => {
+	const levels = [
+		[new Vector3(40, 45, 0)],
+		[new Vector3(40, 46, 0), new Vector3(40, 46, 10)],
+	];
+	const eOf = (gcode: string) =>
+		Number(gcode.split(";START NEW LEVEL 2")[1].match(/E([\d.]+) F1200/)[1]);
+
+	const plain = await generateGCode(levels, [1200, 1200]);
+	const scaled = await generateGCode(levels, [1200, 1200], "y", {
+		eFactorPerLevel: [1, 1.5],
+		extrusionNotes: [';customInfo outputCorrection="on"'],
+	});
+
+	expect(eOf(scaled)).toBeCloseTo(eOf(plain) * 1.5, 1);
+	expect(scaled).toContain(';customInfo outputCorrection="on"');
+});

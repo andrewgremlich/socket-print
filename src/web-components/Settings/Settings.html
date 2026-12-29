@@ -168,11 +168,18 @@
                 name="useSecondsPerLayer"
             />
 
-            <label for="useOutputCorrection">Use Output Correction (experimental, seconds per layer)</label>
+            <label for="useOutputCorrection">Use Output Correction (experimental: adjusts E for screw speed, keeps seconds per layer)</label>
             <input
                 id="useOutputCorrection"
                 type="checkbox"
                 name="useOutputCorrection"
+            />
+
+            <label for="useFlowLimit">Slow Layers Over Extruder Output (experimental: lengthens layers the extruder can't keep up with)</label>
+            <input
+                id="useFlowLimit"
+                type="checkbox"
+                name="useFlowLimit"
             />
 
             <label for="secondsPerLayer">Seconds Per Layer</label>

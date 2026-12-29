@@ -55,6 +55,7 @@ export type ProvelPrintSettings = {
 	secondsPerLayer: number;
 	useSecondsPerLayer: boolean;
 	useOutputCorrection: boolean;
+	useFlowLimit: boolean;
 	ePerRevolution: number;
 	constantSpeed: number;
 	fanSpeed: number;

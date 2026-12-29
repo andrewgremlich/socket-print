@@ -25,6 +25,7 @@ test("loads persisted settings into inputs, including the checkbox and fan speed
 	vi.mocked(settingsDb.getEPerRevolution).mockResolvedValue(31.3);
 	vi.mocked(settingsDb.getUseSecondsPerLayer).mockResolvedValue(true);
 	vi.mocked(settingsDb.getUseOutputCorrection).mockResolvedValue(true);
+	vi.mocked(settingsDb.getUseFlowLimit).mockResolvedValue(true);
 	vi.mocked(settingsDb.getConstantSpeed).mockResolvedValue(1200);
 	vi.mocked(settingsDb.getFanSpeed).mockResolvedValue(65);
 	vi.mocked(settingsDb.getCupTransitionSpeed).mockResolvedValue(1000);
@@ -41,6 +42,9 @@ test("loads persisted settings into inputs, including the checkbox and fan speed
 	expect(
 		root.querySelector<HTMLInputElement>("#useOutputCorrection").checked,
 	).toBe(true);
+	expect(root.querySelector<HTMLInputElement>("#useFlowLimit").checked).toBe(
+		true,
+	);
 	expect(
 		root.querySelector<HTMLInputElement>("#cupHeaterTemperatureTolerance")
 			.value,
@@ -93,5 +97,15 @@ test("output correction switch saves both enabled and disabled states", () => {
 		input.checked = checked;
 		input.dispatchEvent(new Event("change"));
 		expect(settingsDb.setUseOutputCorrection).toHaveBeenLastCalledWith(checked);
+	}
+});
+
+test("flow limit switch saves both enabled and disabled states", () => {
+	const input = root.querySelector<HTMLInputElement>("#useFlowLimit");
+	expect(input.checked).toBe(false);
+	for (const checked of [true, false]) {
+		input.checked = checked;
+		input.dispatchEvent(new Event("change"));
+		expect(settingsDb.setUseFlowLimit).toHaveBeenLastCalledWith(checked);
 	}
 });
