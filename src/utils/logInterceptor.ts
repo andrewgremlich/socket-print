@@ -22,38 +22,36 @@ function now(): string {
 	return new Date().toISOString();
 }
 
-export function initLogInterceptor(): void {
-	console.log = (...args: unknown[]) => {
-		logs.push({ type: "log", timestamp: now(), message: formatArgs(args) });
-		originalConsoleLog.apply(console, args);
-	};
+console.log = (...args: unknown[]) => {
+	logs.push({ type: "log", timestamp: now(), message: formatArgs(args) });
+	originalConsoleLog.apply(console, args);
+};
 
-	console.error = (...args: unknown[]) => {
-		logs.push({ type: "error", timestamp: now(), message: formatArgs(args) });
-		originalConsoleError.apply(console, args);
-	};
+console.error = (...args: unknown[]) => {
+	logs.push({ type: "error", timestamp: now(), message: formatArgs(args) });
+	originalConsoleError.apply(console, args);
+};
 
-	console.warn = (...args: unknown[]) => {
-		logs.push({ type: "warn", timestamp: now(), message: formatArgs(args) });
-		originalConsoleWarn.apply(console, args);
-	};
+console.warn = (...args: unknown[]) => {
+	logs.push({ type: "warn", timestamp: now(), message: formatArgs(args) });
+	originalConsoleWarn.apply(console, args);
+};
 
-	window.addEventListener("error", (e) => {
-		logs.push({
-			type: "unhandled-error",
-			timestamp: now(),
-			message: `${e.message} at ${e.filename}:${e.lineno}:${e.colno}`,
-		});
+window.addEventListener("error", (e) => {
+	logs.push({
+		type: "unhandled-error",
+		timestamp: now(),
+		message: `${e.message} at ${e.filename}:${e.lineno}:${e.colno}`,
 	});
+});
 
-	window.addEventListener("unhandledrejection", (e) => {
-		logs.push({
-			type: "unhandled-rejection",
-			timestamp: now(),
-			message: String(e.reason),
-		});
+window.addEventListener("unhandledrejection", (e) => {
+	logs.push({
+		type: "unhandled-rejection",
+		timestamp: now(),
+		message: String(e.reason),
 	});
-}
+});
 
 export function downloadLogs(): void {
 	if (logs.length === 0) {

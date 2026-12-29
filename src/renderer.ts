@@ -1,12 +1,10 @@
 import "@/global-style.css";
 import "@/app-style.css";
+import "@/utils/logInterceptor";
+import "@/utils/theme";
 
 import { registerServiceWorker } from "@/registerServiceWorker";
-import { initLogInterceptor } from "@/utils/logInterceptor";
-import { initializeTheme } from "@/web-components/Settings";
 
-initLogInterceptor();
-initializeTheme();
 registerServiceWorker();
 
 import "@/db/store";

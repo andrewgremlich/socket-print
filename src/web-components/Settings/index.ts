@@ -8,8 +8,6 @@ import template from "./Settings.html?raw";
 import { SettingsForms } from "./SettingsForms";
 import { ThemeSettings } from "./ThemeSettings";
 
-export { initializeTheme } from "./ThemeSettings";
-
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(styles);
 
