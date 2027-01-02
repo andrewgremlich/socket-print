@@ -26,12 +26,9 @@ import {
 import { ceil } from "mathjs";
 import { type Mesh, Vector3 } from "three";
 import { blendHardEdges } from "@/3d/blendHardEdges";
+import { calculateFeedratePerLevel } from "@/3d/calculateDistancePerLevel";
 import { calculatePrintTime } from "@/3d/calculatePrintTime";
 import { generateGCode, writeGCodeFile } from "@/3d/generateGCode";
-import {
-	describeExtrusionPlan,
-	planExtrusionPerLevel,
-} from "@/3d/planExtrusion";
 import { sendGCodeFile } from "@/3d/printerApi";
 import sliceWorker from "@/3d/sliceWorker?worker";
 import { Application } from "@/classes/Application";
@@ -234,18 +231,13 @@ export async function slicingAction(sendToFile: boolean) {
 				}
 
 				const blended = blendHardEdges(vectors, 1);
-				const plan = await planExtrusionPerLevel(blended);
-				const printTime = await calculatePrintTime(blended, plan.feedrates);
+				const feedrates = await calculateFeedratePerLevel(blended);
+				const printTime = await calculatePrintTime(blended, feedrates);
 
 				estimatedPrintTime.textContent = printTime;
 
-				const { notes, warning } = describeExtrusionPlan(plan);
-				if (warning) alert(warning);
-
-				const gcode = await generateGCode(blended, plan.feedrates, "y", {
+				const gcode = await generateGCode(blended, feedrates, "y", {
 					estimatedTime: printTime,
-					eFactorPerLevel: plan.eFactors,
-					extrusionNotes: notes,
 				});
 				const filePathName = `${printObject.mesh?.name}.gcode`;
 

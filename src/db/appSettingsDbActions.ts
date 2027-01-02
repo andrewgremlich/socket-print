@@ -80,13 +80,6 @@ export const setEPerRevolution = (value: number) =>
 export const getFanSpeed = () => getNumber("fanSpeed");
 export const setFanSpeed = (value: number) => set("fanSpeed", value);
 
-export const getUseOutputCorrection = () => getBoolean("useOutputCorrection");
-export const setUseOutputCorrection = (value: boolean) =>
-	set("useOutputCorrection", value);
-
-export const getUseFlowLimit = () => getBoolean("useFlowLimit");
-export const setUseFlowLimit = (value: boolean) => set("useFlowLimit", value);
-
 // Cup
 
 export const getCupTransitionSpeed = () => getNumber("cupTransitionSpeed");

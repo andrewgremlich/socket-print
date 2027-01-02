@@ -68,14 +68,6 @@ const TOGGLE_FIELDS: Record<string, Field<boolean>> = {
 		get: settings.getUseSecondsPerLayer,
 		set: settings.setUseSecondsPerLayer,
 	},
-	useOutputCorrection: {
-		get: settings.getUseOutputCorrection,
-		set: settings.setUseOutputCorrection,
-	},
-	useFlowLimit: {
-		get: settings.getUseFlowLimit,
-		set: settings.setUseFlowLimit,
-	},
 };
 
 const SAVED_MESSAGE_MS = 2000;

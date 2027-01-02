@@ -79,7 +79,6 @@ function generateGCodeHeader(params: {
 	};
 	startingHeight: number;
 	transformedStartingX: number;
-	extrusionNotes: string[];
 }): string[] {
 	const {
 		estimatedTime,
@@ -88,7 +87,6 @@ function generateGCodeHeader(params: {
 		appSettings,
 		startingHeight,
 		transformedStartingX,
-		extrusionNotes,
 	} = params;
 	const lockPositionLabel = formValues.lockPosition === "left" ? "L" : "R";
 
@@ -104,7 +102,6 @@ function generateGCodeHeader(params: {
 		`;customInfo nozzleTemp="${materialProfile.nozzleTemp}C"`,
 		`;customInfo cupTemp="${materialProfile.cupTemp}C"`,
 		`;customInfo layerHeight="${formValues.layerHeight ?? "1"}mm"`,
-		...extrusionNotes,
 		";# START GCODE SEQUENCE FOR CUP PRINT#;",
 		"",
 		"G21 ; Set units to millimeters",
@@ -163,17 +160,9 @@ export async function generateGCode(
 	options: {
 		estimatedTime?: string;
 		printObjectType?: PrintObjectType;
-		/** Per-level E multiplier from output correction; 1 when absent. */
-		eFactorPerLevel?: number[];
-		/** Comment lines describing correction and flow limits, for the header. */
-		extrusionNotes?: string[];
 	} = {},
 ): Promise<string> {
-	const {
-		estimatedTime = "0m 0s",
-		eFactorPerLevel = [],
-		extrusionNotes = [],
-	} = options;
+	const { estimatedTime = "0m 0s" } = options;
 
 	const [
 		name,
@@ -257,7 +246,6 @@ export async function generateGCode(
 		appSettings,
 		startingHeight,
 		transformedStartingX,
-		extrusionNotes,
 	});
 
 	let previousPoint = new Vector3(-transformedStartingX, startingHeight, 0);
@@ -299,7 +287,6 @@ export async function generateGCode(
 
 	for (let i = 0; i < pointGatherer.length; i++) {
 		const pointLevel = pointGatherer[i];
-		const eFactor = eFactorPerLevel[i] ?? 1;
 		gcode.push(`;START NEW LEVEL ${i + 1}`);
 
 		if (i === 0) gcode.push("M106 P2 S0 ; set fan speed");
@@ -310,16 +297,15 @@ export async function generateGCode(
 			const adjustedPoint = point.clone().add(new Vector3(0, layerHeight, 0));
 
 			const distance = previousPoint.distanceTo(adjustedPoint);
-			const extrusion =
-				getExtrusionCalculation({
-					distance,
-					layerHeight,
-					lineWidth,
-					gramsPerRevolution,
-					density,
-					ePerRevolution,
-					outputFactor,
-				}) * eFactor;
+			const extrusion = getExtrusionCalculation({
+				distance,
+				layerHeight,
+				lineWidth,
+				gramsPerRevolution,
+				density,
+				ePerRevolution,
+				outputFactor,
+			});
 
 			let roundedExtrusion = floor(extrusion, 2);
 

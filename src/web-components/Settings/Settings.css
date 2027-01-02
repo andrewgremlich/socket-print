@@ -138,13 +138,6 @@ input.switch {
 	}
 }
 
-.experimental legend::after {
-	content: " · may change";
-	text-transform: none;
-	letter-spacing: 0;
-	font-weight: 400;
-}
-
 /* Printer status ---------------------------------------------------------- */
 
 .badge {

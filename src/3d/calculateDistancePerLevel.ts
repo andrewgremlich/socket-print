@@ -38,7 +38,6 @@ export const calculateFeedratePerLevel = async (points: Vector3[][]) => {
 		]);
 
 	// feedrate (mm/min) = layer length (mm) / seconds per layer * 60.
-	// Output correction adjusts E, not F (see planExtrusionPerLevel).
 	return distances.map((distance) =>
 		useSecondsPerLayer
 			? round((distance * 60) / secondsPerLayer)
